@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Home } from "lucide-react"
+import { Home, Settings } from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -17,6 +17,17 @@ export interface NavGroup {
 /** Menu principal. Cada marco do roadmap acrescenta seus itens. */
 export const NAVIGATION: NavGroup[] = [
   { items: [{ label: "Início", href: "/inicio/", icon: Home }] },
+  {
+    label: "Administração",
+    items: [
+      {
+        label: "Configurações",
+        href: "/configuracoes/",
+        icon: Settings,
+        permission: "config.editar",
+      },
+    ],
+  },
 ]
 
 export function isActive(pathname: string, href: string): boolean {
