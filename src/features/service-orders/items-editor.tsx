@@ -24,12 +24,16 @@ import type { OrderItemInput, ServiceOrder } from "@/features/service-orders/typ
 import { formatCents } from "@/lib/money"
 import { toast } from "sonner"
 
-type Row = OrderItemInput & { key: string; unitCostCents?: number | null }
+export type ItemRow = OrderItemInput & {
+  key: string
+  unitCostCents?: number | null
+  partCode?: string | null
+}
 
 let seq = 0
 const newKey = () => `row-${++seq}`
 
-export function emptyItem(type: OrderItemInput["type"]): Row {
+export function emptyItem(type: OrderItemInput["type"]): ItemRow {
   return {
     key: newKey(),
     type,
@@ -41,8 +45,10 @@ export function emptyItem(type: OrderItemInput["type"]): Row {
   }
 }
 
-export function validateItems(items: OrderItemInput[]): string | null {
+export function validateItems(items: OrderItemInput[], requirePart = false): string | null {
   for (const [i, it] of items.entries()) {
+    if (requirePart && it.type === "PECA" && !it.partId)
+      return `Item ${i + 1}: escolha a peça do cadastro (ou cadastre uma nova).`
     if (!it.description.trim()) return `Item ${i + 1}: informe a descrição.`
     if (!(it.quantity > 0)) return `Item ${i + 1}: a quantidade precisa ser maior que zero.`
     if (it.unitPriceCents < 0) return `Item ${i + 1}: valor inválido.`
@@ -51,9 +57,9 @@ export function validateItems(items: OrderItemInput[]): string | null {
 }
 
 export interface PartPickerProps {
-  row: Row
+  row: ItemRow
   disabled: boolean
-  onPick: (patch: Partial<Row>) => void
+  onPick: (patch: Partial<ItemRow>) => void
 }
 
 export function ItemsEditor({
@@ -67,7 +73,7 @@ export function ItemsEditor({
   PartPicker?: (props: PartPickerProps) => React.ReactNode
 }) {
   const editable = itemsEditable(order.status)
-  const [rows, setRows] = useState<Row[]>(() =>
+  const [rows, setRows] = useState<ItemRow[]>(() =>
     order.items.map((it) => ({ ...it, key: it.id ?? newKey() })),
   )
   const [discount, setDiscount] = useState<number | null>(order.discountCents)
@@ -76,13 +82,13 @@ export function ItemsEditor({
     ordersApi.saveItems(
       order.id,
       order.version,
-      rows.map(({ key: _k, unitCostCents: _c, ...it }) => it),
+      rows.map(({ key: _k, unitCostCents: _c, partCode: _p, ...it }) => it),
       discount ?? 0,
     ),
   )
   const totals = computeTotals(rows, discount ?? 0)
 
-  function patch(key: string, p: Partial<Row>) {
+  function patch(key: string, p: Partial<ItemRow>) {
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)))
     setDirty(true)
   }
@@ -269,7 +275,7 @@ export function ItemsEditor({
           <Button
             disabled={!dirty || save.isPending}
             onClick={() => {
-              const err = validateItems(rows)
+              const err = validateItems(rows, !!PartPicker)
               if (err) return toast.error(err)
               save.mutate(undefined, {
                 onSuccess: () => {
