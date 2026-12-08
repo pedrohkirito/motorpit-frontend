@@ -25,7 +25,8 @@ export const settingsApi = {
     apiFetch<ChecklistTemplate>("/v1/workshop/checklist-template", { method: "PUT", body: input }),
 
   users: () => apiFetch<Page<User>>("/v1/users", { query: ALL }),
-  createUser: (input: UserInput & { password: string }) => apiFetch<User>("/v1/users", { method: "POST", body: input }),
+  createUser: (input: UserInput & { password: string }) =>
+    apiFetch<User>("/v1/users", { method: "POST", body: input }),
   updateUser: (id: string, input: Partial<Omit<UserInput, "password">>) =>
     apiFetch<User>(`/v1/users/${id}`, { method: "PATCH", body: input }),
   deactivateUser: (id: string) =>

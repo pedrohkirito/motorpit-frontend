@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
 const PORT = Number(process.env.E2E_PORT ?? 3100)
+export const STATE = "test-results/.auth/admin.json"
 
 /**
  * E2E full-stack: front estático apontando para a API real (sem MSW).
@@ -20,10 +21,17 @@ export default defineConfig({
     trace: "retain-on-failure",
     viewport: { width: 1366, height: 768 },
   },
+  // O login tem rate limit (10 tentativas / 15 min por IP+e-mail): entra uma vez e reusa a sessão.
   projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } },
+      dependencies: ["setup"],
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1366, height: 768 },
+        storageState: STATE,
+      },
     },
   ],
   webServer: {

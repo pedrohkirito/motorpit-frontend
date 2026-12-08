@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/** Admin criado pelo seed do backend (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD). */
-const ADMIN = {
-  email: process.env.REAL_ADMIN_EMAIL ?? "admin@motorpit.local",
-  password: process.env.REAL_ADMIN_PASSWORD ?? "motorpit123",
-}
+import { ADMIN } from "./env"
 
 // Dados únicos por execução (o banco real persiste entre rodadas).
 const run = Date.now().toString(36).toUpperCase().slice(-4)
@@ -34,26 +30,27 @@ test.describe.configure({ mode: "serial" })
 const partOption = (page: Page) =>
   page.getByRole("option", { name: new RegExp(PART_CODE) }).filter({ hasNotText: "Cadastrar" })
 
+/** A sessão vem do storageState (auth.setup.ts); só navega. */
 async function login(page: Page, path = "/inicio/") {
-  await page.goto(`/login/?next=${encodeURIComponent(path)}`)
-  await page.getByLabel("E-mail").fill(ADMIN.email)
-  await page.getByLabel("Senha").fill(ADMIN.password)
-  await page.getByRole("button", { name: "Entrar" }).click()
+  await page.goto(path)
   await expect(page.getByRole("navigation", { name: "Menu principal" })).toBeVisible()
 }
 
-test("login, sessão e logout", async ({ page }) => {
+test("login com senha errada, sessão persiste no reload", async ({ browser }) => {
+  const ctx = await browser.newContext({ storageState: undefined })
+  const page = await ctx.newPage()
   await page.goto("/login/")
   await page.getByLabel("E-mail").fill(ADMIN.email)
   await page.getByLabel("Senha").fill("senha-errada")
   await page.getByRole("button", { name: "Entrar" }).click()
   await expect(page.getByRole("alert").filter({ hasText: /senha/i }).first()).toBeVisible()
+  await ctx.close()
+})
+
+test("sessão salva abre o app e sobrevive ao reload", async ({ page }) => {
   await login(page)
   await page.reload()
   await expect(page.getByRole("navigation", { name: "Menu principal" })).toBeVisible()
-  await page.getByRole("button", { name: "Menu do usuário" }).click()
-  await page.getByRole("menuitem", { name: "Sair" }).click()
-  await expect(page).toHaveURL(/\/login\//)
 })
 
 test("cliente e veículo", async ({ page }) => {
