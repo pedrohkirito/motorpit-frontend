@@ -15,7 +15,9 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "npm run build:mock && playwright test",
     "e2e:only": "playwright test",
-    "api:generate": "node scripts/generate-api.mjs"
+    "api:generate": "node scripts/generate-api.mjs",
+    "api:check": "node scripts/generate-api.mjs --check",
+    "e2e:real": "playwright test -c playwright.real.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

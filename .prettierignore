@@ -7,3 +7,4 @@ test-results
 public/mockServiceWorker.js
 package-lock.json
 src/lib/api/schema.d.ts
+openapi

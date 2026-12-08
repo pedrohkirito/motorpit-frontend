@@ -25,8 +25,9 @@ export const settingsApi = {
     apiFetch<ChecklistTemplate>("/v1/workshop/checklist-template", { method: "PUT", body: input }),
 
   users: () => apiFetch<Page<User>>("/v1/users", { query: ALL }),
-  createUser: (input: UserInput) => apiFetch<User>("/v1/users", { method: "POST", body: input }),
-  updateUser: (id: string, input: Partial<UserInput>) =>
+  createUser: (input: UserInput & { password: string }) =>
+    apiFetch<User>("/v1/users", { method: "POST", body: input }),
+  updateUser: (id: string, input: Partial<Omit<UserInput, "password">>) =>
     apiFetch<User>(`/v1/users/${id}`, { method: "PATCH", body: input }),
   deactivateUser: (id: string) =>
     apiFetch<User>(`/v1/users/${id}/deactivate`, { method: "POST", body: {} }),
@@ -41,9 +42,15 @@ export const settingsApi = {
 
   paymentMethods: () => apiFetch<Page<PaymentMethod>>("/v1/payment-methods", { query: ALL }),
   createPaymentMethod: (input: PaymentMethodInput) =>
-    apiFetch<PaymentMethod>("/v1/payment-methods", { method: "POST", body: input }),
+    apiFetch<PaymentMethod>("/v1/payment-methods", {
+      method: "POST",
+      body: { ...input, receivingDays: input.receivingDays ?? 0 },
+    }),
   updatePaymentMethod: (id: string, input: Partial<PaymentMethodInput>) =>
-    apiFetch<PaymentMethod>(`/v1/payment-methods/${id}`, { method: "PATCH", body: input }),
+    apiFetch<PaymentMethod>(`/v1/payment-methods/${id}`, {
+      method: "PATCH",
+      body: { ...input, receivingDays: input.receivingDays ?? undefined },
+    }),
 
   categories: () => apiFetch<Page<FinancialCategory>>("/v1/financial-categories", { query: ALL }),
   createCategory: (input: FinancialCategoryInput) =>

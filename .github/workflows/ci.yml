@@ -31,7 +31,10 @@ jobs:
       - name: Lint (ESLint + Prettier)
         run: npm run lint
 
-      - name: Typecheck
+      - name: Contrato com o backend (schema.d.ts em dia com openapi/backend-openapi.json)
+        run: npm run api:check
+
+      - name: Typecheck (inclui src/lib/api/contract-guard.ts)
         run: npm run typecheck
 
       - name: Testes unitários com cobertura
