@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { ClipboardList, Home, Settings, Users } from "lucide-react"
+import { ClipboardList, Home, Package, Settings, ShoppingCart, Truck, Users } from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -22,6 +22,14 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       { label: "Ordens de serviço", href: "/ordens/", icon: ClipboardList },
       { label: "Clientes e veículos", href: "/clientes/", icon: Users },
+    ],
+  },
+  {
+    label: "Estoque e compras",
+    items: [
+      { label: "Estoque", href: "/estoque/", icon: Package },
+      { label: "Compras", href: "/compras/", icon: ShoppingCart },
+      { label: "Fornecedores", href: "/fornecedores/", icon: Truck },
     ],
   },
   {

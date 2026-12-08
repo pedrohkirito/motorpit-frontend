@@ -24,7 +24,7 @@ const json = async <T>(r: Request) => (await r.json()) as T
  * Cada um pode recusar a operação devolvendo uma Response de erro.
  */
 export const orderEffects: {
-  onItemsChange: (o: MockOrder, next: MockOrder["items"]) => Response | void
+  onItemsChange: (o: MockOrder, next: MockOrder["items"], user: MockUser) => Response | void
   onTransition: (
     o: MockOrder,
     from: OrderStatus,
@@ -349,7 +349,7 @@ export const orderHandlers = [
           unitCostCents: prev && prev.partId === it.partId ? prev.unitCostCents : null,
         })
       })
-      const refused = orderEffects.onItemsChange(o, next)
+      const refused = orderEffects.onItemsChange(o, next, user)
       if (refused) return refused
       o.items = next
       o.discountCents = Math.max(0, input.discountCents || 0)

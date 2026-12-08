@@ -219,7 +219,12 @@ export function PartFormDialog({
                 )}
               />
             </Field>
-            {text("minStock", "Estoque mínimo", "col-span-2", "Opcional; avisa quando chegar nele.")}
+            {text(
+              "minStock",
+              "Estoque mínimo",
+              "col-span-2",
+              "Opcional; avisa quando chegar nele.",
+            )}
             {text("location", "Localização")}
           </div>
           <fieldset className="grid grid-cols-6 gap-3 rounded-md border p-3">

@@ -73,7 +73,11 @@ export function AdjustDialog({
           <Field label="Quantidade" htmlFor="adj-qty">
             <QuantityInput id="adj-qty" value={quantity} onValueChange={setQuantity} />
           </Field>
-          <Field label="Motivo" htmlFor="adj-reason" hint="Ex.: contagem de inventário, perda, avaria.">
+          <Field
+            label="Motivo"
+            htmlFor="adj-reason"
+            hint="Ex.: contagem de inventário, perda, avaria."
+          >
             <Textarea
               id="adj-reason"
               rows={2}

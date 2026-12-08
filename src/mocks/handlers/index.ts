@@ -4,6 +4,8 @@ import { authHandlers } from "@/mocks/handlers/auth"
 import { settingsHandlers } from "@/mocks/handlers/settings"
 import { customerHandlers } from "@/mocks/handlers/customers"
 import { orderHandlers } from "@/mocks/handlers/orders"
+import { inventoryHandlers } from "@/mocks/handlers/inventory"
+import { purchasingHandlers } from "@/mocks/handlers/purchasing"
 
 export const handlers = [
   http.get(`${env.apiUrl}/health`, () => HttpResponse.json({ status: "ok" })),
@@ -11,4 +13,6 @@ export const handlers = [
   ...settingsHandlers,
   ...customerHandlers,
   ...orderHandlers,
+  ...inventoryHandlers,
+  ...purchasingHandlers,
 ]

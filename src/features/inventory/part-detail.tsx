@@ -80,7 +80,9 @@ export function PartDetail() {
                 { label: "Estoque mínimo", value: formatNumber(p.minStock) },
                 { label: "Unidade", value: UNIT_LABELS[p.unit] },
                 { label: "Preço de venda", value: formatCents(p.priceCents) },
-                ...(showCost ? [{ label: "Custo (último)", value: formatCents(p.costCents ?? null) }] : []),
+                ...(showCost
+                  ? [{ label: "Custo (último)", value: formatCents(p.costCents ?? null) }]
+                  : []),
                 { label: "Marca", value: p.brand },
                 { label: "Código do fabricante", value: p.manufacturerCode },
                 { label: "Categoria", value: p.category },
@@ -149,13 +151,23 @@ export function PartDetail() {
             header: "Quantidade",
             align: "right",
             cell: (m) => (
-              <span className={cn("tabular-nums", m.quantity < 0 ? "text-destructive" : "text-emerald-700")}>
+              <span
+                className={cn(
+                  "tabular-nums",
+                  m.quantity < 0 ? "text-destructive" : "text-emerald-700",
+                )}
+              >
                 {m.quantity > 0 ? "+" : ""}
                 {formatNumber(m.quantity)}
               </span>
             ),
           },
-          { key: "bal", header: "Saldo após", align: "right", cell: (m) => formatNumber(m.balanceAfter) },
+          {
+            key: "bal",
+            header: "Saldo após",
+            align: "right",
+            cell: (m) => formatNumber(m.balanceAfter),
+          },
           { key: "reason", header: "Motivo", cell: (m) => m.reason ?? "—" },
           { key: "user", header: "Usuário", cell: (m) => m.userName },
         ]}

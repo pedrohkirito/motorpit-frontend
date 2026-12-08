@@ -100,7 +100,11 @@ export function PartsList() {
             : undefined
         }
         columns={[
-          { key: "code", header: "Código", cell: (p) => <span className="font-mono">{p.code}</span> },
+          {
+            key: "code",
+            header: "Código",
+            cell: (p) => <span className="font-mono">{p.code}</span>,
+          },
           {
             key: "desc",
             header: "Descrição",

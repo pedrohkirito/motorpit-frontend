@@ -8,6 +8,8 @@ import type {
   Workshop,
 } from "@/features/settings/types"
 import type { Customer, Vehicle } from "@/features/customers/types"
+import type { MovementType, Part } from "@/features/inventory/types"
+import type { PurchasePayment, Supplier } from "@/features/purchasing/types"
 import type {
   DeliverPayment,
   OrderChecklistItem,
@@ -41,6 +43,11 @@ export interface MockState {
   orders: MockOrder[]
   orderEvents: MockOrderEvent[]
   orderSeq: number
+  /** Saldo não fica aqui: é a soma dos movimentos (fonte da verdade). */
+  parts: Omit<Part, "balance">[]
+  stockMovements: MockMovement[]
+  suppliers: Supplier[]
+  purchases: MockPurchase[]
 }
 
 /** Credenciais de exemplo (só na API simulada). */
@@ -83,6 +90,33 @@ export interface MockOrderEvent {
   reason: string | null
 }
 
+export interface MockMovement {
+  id: string
+  partId: string
+  type: MovementType
+  quantity: number
+  unitCostCents: number | null
+  originType: "OS" | "COMPRA" | "AJUSTE"
+  originId: string | null
+  reason: string | null
+  userId: string
+  at: string
+}
+
+export interface MockPurchase {
+  id: string
+  supplierId: string
+  date: string
+  invoiceNumber: string | null
+  accessKey: string | null
+  serviceOrderId: string | null
+  items: { partId: string; quantity: number; unitCostCents: number }[]
+  payment: PurchasePayment | null
+  notes: string | null
+  userId: string
+  createdAt: string
+}
+
 export const MOCK_USERS = {
   admin: { email: "admin@oficina.com", password: "motorpit123" },
   atendente: { email: "atendente@oficina.com", password: "motorpit123" },
@@ -96,7 +130,7 @@ function user(id: string, name: string, email: string, role: Role): MockUser {
 
 export function createSeed(): MockState {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     company: { id: "company-1", name: "Oficina Piloto" },
     sessionUserId: null,
     workshop: {
@@ -301,8 +335,8 @@ export function createSeed(): MockState {
         discountCents: 0,
         items: [
           seedItem("it-1", "SERVICO", "Revisão completa", 1, 35000, null),
-          seedItem("it-2", "PECA", "Óleo 5W30 (litro)", 4, 4500, 2800),
-          seedItem("it-3", "PECA", "Filtro de óleo", 1, 3800, 2000),
+          seedItem("it-2", "PECA", "Óleo 5W30 sintético", 4, 4500, 2800, "p-1"),
+          seedItem("it-3", "PECA", "Filtro de óleo", 1, 3800, 2000, "p-2"),
         ],
         checklist: [],
         photos: [],
@@ -336,7 +370,7 @@ export function createSeed(): MockState {
         discountCents: 0,
         items: [
           seedItem("it-4", "SERVICO", "Troca de bieletas", 1, 18000, null),
-          seedItem("it-5", "PECA", "Bieleta dianteira", 2, 9500, 5200),
+          seedItem("it-5", "PECA", "Bieleta dianteira", 2, 9500, 5200, "p-3"),
         ],
         checklist: [],
         photos: [],
@@ -349,6 +383,99 @@ export function createSeed(): MockState {
         cancellationReason: null,
         payment: null,
       },
+    ],
+    parts: [
+      part(
+        "p-1",
+        "OLEO-5W30",
+        "Óleo 5W30 sintético",
+        "L",
+        2800,
+        4500,
+        "27101932",
+        null,
+        "Prateleira A1",
+      ),
+      part("p-2", "FILTRO-OL", "Filtro de óleo", "UN", 2000, 3800, "84212300", 2, "Prateleira A2"),
+      part("p-3", "BIELETA-D", "Bieleta dianteira", "UN", 5200, 9500, "87088000", null, null),
+      part(
+        "p-4",
+        "PASTILHA-D",
+        "Jogo de pastilhas dianteiras",
+        "JG",
+        8000,
+        15000,
+        "87083090",
+        4,
+        "Prateleira B1",
+      ),
+    ],
+    suppliers: [
+      {
+        id: "sup-1",
+        name: "Autopeças Kobrasol Ltda",
+        tradeName: "Autopeças Kobrasol",
+        document: "11444777000161",
+        contactName: "Marcos",
+        phone: "4832411234",
+        email: "vendas@kobrasolpecas.com.br",
+        address: null,
+        paymentTerms: "28 dias no boleto",
+        notes: null,
+        active: true,
+      },
+      {
+        id: "sup-2",
+        name: "Distribuidora Sul Peças",
+        tradeName: null,
+        document: null,
+        contactName: null,
+        phone: "48988887777",
+        email: null,
+        address: null,
+        paymentTerms: null,
+        notes: null,
+        active: true,
+      },
+    ],
+    purchases: [
+      {
+        id: "pur-1",
+        supplierId: "sup-1",
+        date: "2026-10-01",
+        invoiceNumber: "1234",
+        accessKey: null,
+        serviceOrderId: null,
+        items: [
+          { partId: "p-1", quantity: 20, unitCostCents: 2800 },
+          { partId: "p-2", quantity: 5, unitCostCents: 2000 },
+        ],
+        payment: {
+          paymentMethodId: "pm-boleto",
+          installments: [{ number: 1, dueDate: "2026-10-29", amountCents: 66000 }],
+        },
+        notes: null,
+        userId: "user-admin",
+        createdAt: "2026-10-01T13:00:00.000Z",
+      },
+    ],
+    stockMovements: [
+      mov("mv-1", "p-1", "ENTRADA_COMPRA", 20, 2800, "COMPRA", "pur-1", "2026-10-01T13:00:00.000Z"),
+      mov("mv-2", "p-2", "ENTRADA_COMPRA", 5, 2000, "COMPRA", "pur-1", "2026-10-01T13:00:00.000Z"),
+      mov(
+        "mv-3",
+        "p-4",
+        "AJUSTE",
+        3,
+        null,
+        "AJUSTE",
+        null,
+        "2026-10-01T12:00:00.000Z",
+        "Inventário inicial",
+      ),
+      mov("mv-4", "p-1", "SAIDA_OS", -4, 2800, "OS", "os-1", "2026-10-05T13:00:00.000Z"),
+      mov("mv-5", "p-2", "SAIDA_OS", -1, 2000, "OS", "os-1", "2026-10-05T13:00:00.000Z"),
+      mov("mv-6", "p-3", "SAIDA_OS", -2, 5200, "OS", "os-2", "2026-12-07T14:00:00.000Z"),
     ],
     orderEvents: [
       ev("ev-1", "os-1", null, "ORCAMENTO", "2026-10-05T12:00:00.000Z"),
@@ -370,12 +497,13 @@ function seedItem(
   quantity: number,
   unitPriceCents: number,
   unitCostCents: number | null,
+  partId: string | null = null,
 ): MockOrder["items"][number] {
   return {
     id,
     type,
     description,
-    partId: null,
+    partId,
     quantity,
     unitPriceCents,
     discountCents: 0,
@@ -392,4 +520,61 @@ function ev(
   at: string,
 ): MockOrderEvent {
   return { id, orderId, from, to, at, userId: "user-atendente", reason: null }
+}
+
+function part(
+  id: string,
+  code: string,
+  description: string,
+  unit: Part["unit"],
+  costCents: number,
+  priceCents: number,
+  ncm: string,
+  minStock: number | null,
+  location: string | null,
+): MockState["parts"][number] {
+  return {
+    id,
+    code,
+    description,
+    brand: null,
+    manufacturerCode: null,
+    unit,
+    category: null,
+    costCents,
+    priceCents,
+    minStock,
+    location,
+    ncm,
+    cfop: "5405",
+    origin: "0",
+    cest: null,
+    ean: null,
+    active: true,
+  }
+}
+
+function mov(
+  id: string,
+  partId: string,
+  type: MovementType,
+  quantity: number,
+  unitCostCents: number | null,
+  originType: MockMovement["originType"],
+  originId: string | null,
+  at: string,
+  reason: string | null = null,
+): MockMovement {
+  return {
+    id,
+    partId,
+    type,
+    quantity,
+    unitCostCents,
+    originType,
+    originId,
+    reason,
+    userId: "user-admin",
+    at,
+  }
 }
