@@ -3,6 +3,8 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   ClipboardList,
+  FileText,
+  Landmark,
   Home,
   LineChart,
   Package,
@@ -58,6 +60,18 @@ export const NAVIGATION: NavGroup[] = [
         href: "/financeiro/fluxo-de-caixa/",
         icon: LineChart,
         permission: "financeiro.ver_custos",
+      },
+    ],
+  },
+  {
+    label: "Fiscal",
+    items: [
+      { label: "Notas fiscais", href: "/fiscal/notas/", icon: FileText },
+      {
+        label: "Configuração fiscal",
+        href: "/fiscal/configuracoes/",
+        icon: Landmark,
+        permission: "fiscal.configurar",
       },
     ],
   },

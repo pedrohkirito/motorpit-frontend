@@ -9,6 +9,7 @@ import type {
 } from "@/features/settings/types"
 import type { Customer, Vehicle } from "@/features/customers/types"
 import type { MovementType, Part } from "@/features/inventory/types"
+import type { FiscalDocument, FiscalSettings } from "@/features/fiscal/types"
 import type { PurchasePayment, Supplier } from "@/features/purchasing/types"
 import type {
   DeliverPayment,
@@ -50,6 +51,10 @@ export interface MockState {
   purchases: MockPurchase[]
   accounts: MockAccount[]
   settlements: MockSettlement[]
+  fiscalSettings: FiscalSettings & {
+    tokenValues: { homologacao: string | null; producao: string | null }
+  }
+  fiscalDocuments: MockFiscalDocument[]
 }
 
 /** Credenciais de exemplo (só na API simulada). */
@@ -153,6 +158,10 @@ export interface MockSettlement {
   reverseReason: string | null
 }
 
+export type MockFiscalDocument = Omit<FiscalDocument, "serviceOrderNumber" | "customerName"> & {
+  pollsUntilDone: number
+}
+
 export const MOCK_USERS = {
   admin: { email: "admin@oficina.com", password: "motorpit123" },
   atendente: { email: "atendente@oficina.com", password: "motorpit123" },
@@ -166,7 +175,7 @@ function user(id: string, name: string, email: string, role: Role): MockUser {
 
 export function createSeed(): MockState {
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     company: { id: "company-1", name: "Oficina Piloto" },
     sessionUserId: null,
     workshop: {
@@ -584,6 +593,48 @@ export function createSeed(): MockState {
         reversedAt: null,
         reversedById: null,
         reverseReason: null,
+      },
+    ],
+    fiscalSettings: {
+      regime: "SIMPLES_NACIONAL",
+      stateRegistration: "123456789",
+      municipalRegistration: "98765",
+      cnae: "4520001",
+      nfeSeries: 1,
+      nfeNextNumber: 1,
+      nfseSeries: 1,
+      nfseNextNumber: 2,
+      serviceCode: "14.01",
+      issRateBp: 200,
+      nfseMode: "MUNICIPAL",
+      environment: "HOMOLOGACAO",
+      accountantEmail: "contador@escritorio.com.br",
+      allowBeforeDelivery: false,
+      tokens: { homologacao: true, producao: false },
+      tokenValues: { homologacao: "token-homologacao", producao: null },
+      certificate: { validUntil: "2027-06-30", subject: "OFICINA PILOTO LTDA:11222333000181" },
+    },
+    fiscalDocuments: [
+      {
+        id: "fd-1",
+        type: "NFSE",
+        ref: "company-1-NFSE-1",
+        serviceOrderId: "os-1",
+        status: "AUTORIZADA",
+        environment: "HOMOLOGACAO",
+        number: "1",
+        series: "1",
+        accessKey: null,
+        totalCents: 35000,
+        rejectionReason: null,
+        cancelReason: null,
+        pdfUrl: "data:application/pdf;base64,",
+        xmlUrl: "data:application/xml;base64,",
+        issuedAt: "2026-10-06T20:10:00.000Z",
+        emailSentAt: "2026-10-06T20:10:00.000Z",
+        createdAt: "2026-10-06T20:09:00.000Z",
+        updatedAt: "2026-10-06T20:10:00.000Z",
+        pollsUntilDone: 0,
       },
     ],
     orderEvents: [
