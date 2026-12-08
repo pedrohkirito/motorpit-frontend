@@ -167,6 +167,7 @@ export const settingsHandlers = [
           logradouro: "Rua das Oficinas",
           bairro: "Barreiros",
           localidade: "São José",
+          ibge: "4216602",
           uf: "SC",
         })
       : HttpResponse.json({ erro: true }),

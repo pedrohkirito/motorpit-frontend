@@ -8,7 +8,14 @@ import { lookupCep } from "@/lib/cep"
 import { withMask } from "@/lib/mask"
 
 /** Campos de endereço (com busca de CEP) dentro de um <FormProvider>. Prefixo padrão: `address`. */
-export function AddressFields<T extends FieldValues>({ prefix = "address" }: { prefix?: string }) {
+export function AddressFields<T extends FieldValues>({
+  prefix = "address",
+  withCityCode = false,
+}: {
+  prefix?: string
+  /** Mostra (e preenche pelo CEP) o código IBGE do município — só na oficina. */
+  withCityCode?: boolean
+}) {
   const { register, setValue, getValues } = useFormContext<T>()
   const p = (name: string) => `${prefix}.${name}` as Path<T>
   const id = (name: string) => `${prefix}-${name}`
@@ -22,6 +29,7 @@ export function AddressFields<T extends FieldValues>({ prefix = "address" }: { p
     if (found.district) setValue(p("district"), found.district as never, opts)
     if (found.city) setValue(p("city"), found.city as never, opts)
     if (found.state) setValue(p("state"), found.state as never, opts)
+    if (withCityCode && found.cityCode) setValue(p("cityCode"), found.cityCode as never, opts)
   }
 
   const cep = withMask(register(p("zipCode")), formatCep)
@@ -56,6 +64,21 @@ export function AddressFields<T extends FieldValues>({ prefix = "address" }: { p
       <Field label="UF" htmlFor={id("state")} className="col-span-2">
         <Input id={id("state")} maxLength={2} {...register(p("state"))} />
       </Field>
+      {withCityCode ? (
+        <Field
+          label="Código IBGE do município"
+          htmlFor={id("cityCode")}
+          className="col-span-2"
+          hint="Preenchido pelo CEP; exigido na NFS-e."
+        >
+          <Input
+            id={id("cityCode")}
+            inputMode="numeric"
+            maxLength={7}
+            {...register(p("cityCode"))}
+          />
+        </Field>
+      ) : null}
     </div>
   )
 }
