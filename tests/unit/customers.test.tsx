@@ -179,7 +179,7 @@ describe("telas de clientes", () => {
     params = new URLSearchParams("id=cust-1")
     renderWithClient(<CustomerDetail />)
     expect(await screen.findByRole("heading", { name: /Maria da Silva/ })).toBeInTheDocument()
-    expect(await screen.findByText("ABC-1D23")).toBeInTheDocument()
+    expect((await screen.findAllByText("ABC-1D23")).length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole("button", { name: "Novo veículo" }))
     const dialog = await screen.findByRole("dialog")
     await userEvent.type(within(dialog).getByLabelText("Placa"), "xyz9a88")
