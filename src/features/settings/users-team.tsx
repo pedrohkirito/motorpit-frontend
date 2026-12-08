@@ -86,7 +86,7 @@ function UserDialog({
       onError: (e: unknown) => toast.error(errorMessage(e)),
     }
     if (creating)
-      create.mutate({ name: v.name, email: v.email, role: v.role, password: v.password }, done)
+      create.mutate({ name: v.name, email: v.email, role: v.role, password: v.password ?? "" }, done)
     else update.mutate(v, done)
   }
 
