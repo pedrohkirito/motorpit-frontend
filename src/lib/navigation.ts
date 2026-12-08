@@ -1,0 +1,27 @@
+import type { LucideIcon } from "lucide-react"
+import { Home } from "lucide-react"
+
+export interface NavItem {
+  label: string
+  href: string
+  icon: LucideIcon
+  /** Permissão necessária para ver o item (a regra de verdade é a da API). */
+  permission?: string
+}
+
+export interface NavGroup {
+  label?: string
+  items: NavItem[]
+}
+
+/** Menu principal. Cada marco do roadmap acrescenta seus itens. */
+export const NAVIGATION: NavGroup[] = [
+  { items: [{ label: "Início", href: "/inicio/", icon: Home }] },
+]
+
+export function isActive(pathname: string, href: string): boolean {
+  const norm = (p: string) => (p.endsWith("/") ? p : `${p}/`)
+  const path = norm(pathname)
+  const target = norm(href)
+  return path === target || path.startsWith(target)
+}
