@@ -1,7 +1,9 @@
 import type { OrderItemInput, OrderTotals } from "@/features/service-orders/types"
 import { multiplyCents } from "@/lib/money"
 
-export function itemTotal(item: Pick<OrderItemInput, "quantity" | "unitPriceCents" | "discountCents">): number {
+export function itemTotal(
+  item: Pick<OrderItemInput, "quantity" | "unitPriceCents" | "discountCents">,
+): number {
   return Math.max(0, multiplyCents(item.unitPriceCents, item.quantity) - (item.discountCents || 0))
 }
 

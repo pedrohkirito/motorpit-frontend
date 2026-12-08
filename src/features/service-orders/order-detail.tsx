@@ -32,7 +32,8 @@ export interface OrderDetailSlots {
 }
 
 function DefaultPaymentBlock({ order }: { order: ServiceOrder }) {
-  if (!order.payment) return <p className="text-muted-foreground text-sm">O pagamento é registrado na entrega.</p>
+  if (!order.payment)
+    return <p className="text-muted-foreground text-sm">O pagamento é registrado na entrega.</p>
   return (
     <div className="grid gap-1 text-sm">
       <div>
@@ -40,7 +41,8 @@ function DefaultPaymentBlock({ order }: { order: ServiceOrder }) {
       </div>
       {order.payment.installments.map((i) => (
         <div key={i.number}>
-          Parcela {i.number}/{order.payment!.installments.length}: {formatCents(i.amountCents)} · vence {formatDate(i.dueDate)}
+          Parcela {i.number}/{order.payment!.installments.length}: {formatCents(i.amountCents)} ·
+          vence {formatDate(i.dueDate)}
         </div>
       ))}
     </div>
@@ -67,7 +69,9 @@ export function OrderDetail({ slots = {} }: { slots?: OrderDetailSlots }) {
           </h1>
           <p className="text-muted-foreground text-sm">
             Aberta em {formatDateTime(order.openedAt)} por {order.attendantName}
-            {order.approvedAt ? ` · aprovada em ${formatDateTime(order.approvedAt)} por ${order.approvedByName}` : ""}
+            {order.approvedAt
+              ? ` · aprovada em ${formatDateTime(order.approvedAt)} por ${order.approvedByName}`
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -81,7 +85,9 @@ export function OrderDetail({ slots = {} }: { slots?: OrderDetailSlots }) {
       </div>
       {order.rejectionReason || order.cancellationReason ? (
         <Alert className="mb-4">
-          <AlertDescription>Motivo: {order.rejectionReason ?? order.cancellationReason}</AlertDescription>
+          <AlertDescription>
+            Motivo: {order.rejectionReason ?? order.cancellationReason}
+          </AlertDescription>
         </Alert>
       ) : null}
       <Card className="mb-4">
@@ -93,7 +99,10 @@ export function OrderDetail({ slots = {} }: { slots?: OrderDetailSlots }) {
                 {
                   label: "Cliente",
                   value: (
-                    <Link className="text-primary hover:underline" href={`/clientes/detalhe/?id=${order.customerId}`}>
+                    <Link
+                      className="text-primary hover:underline"
+                      href={`/clientes/detalhe/?id=${order.customerId}`}
+                    >
                       {order.customerName}
                     </Link>
                   ),
@@ -101,17 +110,37 @@ export function OrderDetail({ slots = {} }: { slots?: OrderDetailSlots }) {
                 {
                   label: "Veículo",
                   value: (
-                    <Link className="text-primary hover:underline" href={`/veiculos/detalhe/?id=${order.vehicleId}`}>
-                      <span className="font-mono">{formatPlate(order.plate)}</span> · {order.vehicleDescription}
+                    <Link
+                      className="text-primary hover:underline"
+                      href={`/veiculos/detalhe/?id=${order.vehicleId}`}
+                    >
+                      <span className="font-mono">{formatPlate(order.plate)}</span> ·{" "}
+                      {order.vehicleDescription}
                     </Link>
                   ),
                 },
                 { label: "Km de entrada", value: formatNumber(order.mileage) },
                 { label: "Mecânico", value: order.mechanicName ?? "—" },
-                { label: "Previsão de entrega", value: order.expectedDeliveryAt ? formatDate(order.expectedDeliveryAt) : "—" },
-                { label: "Validade do orçamento", value: order.quoteValidUntil ? formatDate(order.quoteValidUntil) : "—" },
-                { label: "Entregue em", value: order.deliveredAt ? formatDateTime(order.deliveredAt) : "—" },
-                { label: "Total", value: <strong data-testid="header-total">{formatCents(order.totals.totalCents)}</strong> },
+                {
+                  label: "Previsão de entrega",
+                  value: order.expectedDeliveryAt ? formatDate(order.expectedDeliveryAt) : "—",
+                },
+                {
+                  label: "Validade do orçamento",
+                  value: order.quoteValidUntil ? formatDate(order.quoteValidUntil) : "—",
+                },
+                {
+                  label: "Entregue em",
+                  value: order.deliveredAt ? formatDateTime(order.deliveredAt) : "—",
+                },
+                {
+                  label: "Total",
+                  value: (
+                    <strong data-testid="header-total">
+                      {formatCents(order.totals.totalCents)}
+                    </strong>
+                  ),
+                },
               ]}
             />
           </div>

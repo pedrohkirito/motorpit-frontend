@@ -21,7 +21,9 @@ export function ObservationsForm({ order }: { order: ServiceOrder }) {
       internalNotes: order.internalNotes ?? "",
     },
   })
-  const save = useOrderMutation(order.id, (v: UpdateOrderInput) => ordersApi.update(order.id, order.version, v))
+  const save = useOrderMutation(order.id, (v: UpdateOrderInput) =>
+    ordersApi.update(order.id, order.version, v),
+  )
   return (
     <form
       className="grid gap-3"
@@ -45,10 +47,20 @@ export function ObservationsForm({ order }: { order: ServiceOrder }) {
           <Textarea id="diagnosis" rows={4} disabled={locked} {...form.register("diagnosis")} />
         </Field>
         <Field label="Observações para o cliente (saem na impressão)" htmlFor="customerNotes">
-          <Textarea id="customerNotes" rows={3} disabled={locked} {...form.register("customerNotes")} />
+          <Textarea
+            id="customerNotes"
+            rows={3}
+            disabled={locked}
+            {...form.register("customerNotes")}
+          />
         </Field>
         <Field label="Observações internas (não impressas)" htmlFor="internalNotes">
-          <Textarea id="internalNotes" rows={3} disabled={locked} {...form.register("internalNotes")} />
+          <Textarea
+            id="internalNotes"
+            rows={3}
+            disabled={locked}
+            {...form.register("internalNotes")}
+          />
         </Field>
       </div>
       {!locked ? (

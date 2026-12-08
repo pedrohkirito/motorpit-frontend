@@ -15,7 +15,10 @@ export function QuantityInput({
   value,
   onValueChange,
   ...rest
-}: Omit<ComponentProps<"input">, "value" | "onChange"> & { value: number; onValueChange: (n: number) => void }) {
+}: Omit<ComponentProps<"input">, "value" | "onChange"> & {
+  value: number
+  onValueChange: (n: number) => void
+}) {
   const [text, setText] = useState(fmt(value))
   const [last, setLast] = useState(value)
   if (value !== last) {

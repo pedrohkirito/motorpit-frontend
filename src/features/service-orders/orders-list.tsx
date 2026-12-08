@@ -9,7 +9,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { PageHeader } from "@/components/domain/page-header"
 import { DataTable } from "@/components/domain/data-table"
-import { StatusBadge, ORDER_STATUS_LABELS, type OrderStatus } from "@/components/domain/status-badge"
+import {
+  StatusBadge,
+  ORDER_STATUS_LABELS,
+  type OrderStatus,
+} from "@/components/domain/status-badge"
 import { ErrorState } from "@/components/domain/states"
 import { useOrders } from "@/features/service-orders/hooks"
 import { IN_SHOP_STATUSES } from "@/features/service-orders/status"
@@ -22,7 +26,11 @@ import { cn } from "@/lib/utils"
 /** Filtros rápidos: "Na oficina" é a visão dos carros no pátio. */
 export const STATUS_FILTERS: { key: string; label: string; statuses: OrderStatus[] }[] = [
   { key: "oficina", label: "Na oficina", statuses: IN_SHOP_STATUSES },
-  ...(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((s) => ({ key: s, label: ORDER_STATUS_LABELS[s], statuses: [s] })),
+  ...(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((s) => ({
+    key: s,
+    label: ORDER_STATUS_LABELS[s],
+    statuses: [s],
+  })),
   { key: "todas", label: "Todas", statuses: [] },
 ]
 
@@ -36,7 +44,14 @@ export function OrdersList() {
   const [page, setPage] = useState(1)
   const term = useDebounced(q)
   const statuses = STATUS_FILTERS.find((f) => f.key === filter)?.statuses ?? []
-  const { data, isPending, error } = useOrders({ status: statuses, q: term, from, to, mechanicId: mechanicId ?? undefined, page })
+  const { data, isPending, error } = useOrders({
+    status: statuses,
+    q: term,
+    from,
+    to,
+    mechanicId: mechanicId ?? undefined,
+    page,
+  })
   const reset = () => setPage(1)
 
   return (
@@ -64,7 +79,9 @@ export function OrdersList() {
             }}
             className={cn(
               "rounded-full border px-3 py-1 text-sm",
-              filter === f.key ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted",
+              filter === f.key
+                ? "bg-primary text-primary-foreground border-primary"
+                : "hover:bg-muted",
             )}
           >
             {f.label}
@@ -74,19 +91,39 @@ export function OrdersList() {
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr_1.5fr]">
         <div className="grid gap-1">
           <Label htmlFor="os-q">Busca</Label>
-          <Input id="os-q" placeholder="Número, cliente ou placa" value={q} onChange={(e) => (setQ(e.target.value), reset())} />
+          <Input
+            id="os-q"
+            placeholder="Número, cliente ou placa"
+            value={q}
+            onChange={(e) => (setQ(e.target.value), reset())}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="os-from">De</Label>
-          <Input id="os-from" type="date" value={from} onChange={(e) => (setFrom(e.target.value), reset())} />
+          <Input
+            id="os-from"
+            type="date"
+            value={from}
+            onChange={(e) => (setFrom(e.target.value), reset())}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="os-to">Até</Label>
-          <Input id="os-to" type="date" value={to} onChange={(e) => (setTo(e.target.value), reset())} />
+          <Input
+            id="os-to"
+            type="date"
+            value={to}
+            onChange={(e) => (setTo(e.target.value), reset())}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="os-mech">Mecânico</Label>
-          <MechanicSelect id="os-mech" allowAll value={mechanicId} onChange={(v) => (setMechanicId(v), reset())} />
+          <MechanicSelect
+            id="os-mech"
+            allowAll
+            value={mechanicId}
+            onChange={(v) => (setMechanicId(v), reset())}
+          />
         </div>
       </div>
       {error ? <ErrorState error={error} /> : null}
@@ -97,9 +134,17 @@ export function OrdersList() {
         rowKey={(o) => o.id}
         onRowClick={(o) => router.push(`/ordens/detalhe/?id=${o.id}`)}
         empty="Nenhuma OS com estes filtros."
-        pagination={data ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage } : undefined}
+        pagination={
+          data
+            ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage }
+            : undefined
+        }
         columns={[
-          { key: "number", header: "OS", cell: (o) => <span className="font-medium">#{o.number}</span> },
+          {
+            key: "number",
+            header: "OS",
+            cell: (o) => <span className="font-medium">#{o.number}</span>,
+          },
           { key: "date", header: "Abertura", cell: (o) => formatDate(o.openedAt) },
           { key: "customer", header: "Cliente", cell: (o) => o.customerName },
           {
@@ -107,7 +152,8 @@ export function OrdersList() {
             header: "Veículo",
             cell: (o) => (
               <>
-                <span className="font-mono">{formatPlate(o.plate)}</span> <span className="text-muted-foreground">{o.vehicleDescription}</span>
+                <span className="font-mono">{formatPlate(o.plate)}</span>{" "}
+                <span className="text-muted-foreground">{o.vehicleDescription}</span>
               </>
             ),
           },

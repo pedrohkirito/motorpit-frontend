@@ -4,9 +4,29 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { MoneyInput } from "@/components/domain/money-input"
 import { usePaymentMethods } from "@/features/settings/hooks"
@@ -52,8 +72,8 @@ export function DeliverDialog({
         <DialogHeader>
           <DialogTitle>Entregar veículo e registrar pagamento</DialogTitle>
           <DialogDescription>
-            Total da OS: <strong>{formatCents(totalCents)}</strong>. O pagamento acontece fora do sistema (maquininha, Pix,
-            dinheiro); aqui só fica registrado.
+            Total da OS: <strong>{formatCents(totalCents)}</strong>. O pagamento acontece fora do
+            sistema (maquininha, Pix, dinheiro); aqui só fica registrado.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
@@ -114,7 +134,9 @@ export function DeliverDialog({
           </div>
           {method?.settlesImmediately ? (
             <Alert>
-              <AlertDescription>{method.name} liquida na hora: a conta a receber já nasce como recebida.</AlertDescription>
+              <AlertDescription>
+                {method.name} liquida na hora: a conta a receber já nasce como recebida.
+              </AlertDescription>
             </Alert>
           ) : null}
           {installments.length > 0 ? (
@@ -139,7 +161,9 @@ export function DeliverDialog({
                         value={inst.dueDate}
                         disabled={method?.settlesImmediately}
                         onChange={(e) =>
-                          setInstallments((xs) => xs.map((x, j) => (j === i ? { ...x, dueDate: e.target.value } : x)))
+                          setInstallments((xs) =>
+                            xs.map((x, j) => (j === i ? { ...x, dueDate: e.target.value } : x)),
+                          )
                         }
                       />
                     </TableCell>
@@ -147,7 +171,11 @@ export function DeliverDialog({
                       <MoneyInput
                         aria-label={`Valor da parcela ${inst.number}`}
                         value={inst.amountCents}
-                        onValueChange={(v) => setInstallments((xs) => xs.map((x, j) => (j === i ? { ...x, amountCents: v ?? 0 } : x)))}
+                        onValueChange={(v) =>
+                          setInstallments((xs) =>
+                            xs.map((x, j) => (j === i ? { ...x, amountCents: v ?? 0 } : x)),
+                          )
+                        }
                       />
                     </TableCell>
                   </TableRow>
@@ -157,7 +185,8 @@ export function DeliverDialog({
           ) : null}
           {installments.length > 0 && sum !== totalCents ? (
             <p role="alert" className="text-destructive text-sm">
-              A soma das parcelas ({formatCents(sum)}) precisa ser igual ao total da OS ({formatCents(totalCents)}).
+              A soma das parcelas ({formatCents(sum)}) precisa ser igual ao total da OS (
+              {formatCents(totalCents)}).
             </p>
           ) : null}
         </div>
@@ -165,7 +194,10 @@ export function DeliverDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Voltar
           </Button>
-          <Button disabled={!valid || pending} onClick={() => onConfirm({ paymentMethodId: methodId, installments })}>
+          <Button
+            disabled={!valid || pending}
+            onClick={() => onConfirm({ paymentMethodId: methodId, installments })}
+          >
             Confirmar entrega
           </Button>
         </DialogFooter>

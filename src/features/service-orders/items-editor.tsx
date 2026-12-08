@@ -4,7 +4,15 @@ import { useState } from "react"
 import { AlertTriangle, Plus, Trash2, Wrench, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { MoneyInput } from "@/components/domain/money-input"
 import { QuantityInput } from "@/components/domain/quantity-input"
@@ -22,7 +30,15 @@ let seq = 0
 const newKey = () => `row-${++seq}`
 
 export function emptyItem(type: OrderItemInput["type"]): Row {
-  return { key: newKey(), type, description: "", partId: null, quantity: 1, unitPriceCents: 0, discountCents: 0 }
+  return {
+    key: newKey(),
+    type,
+    description: "",
+    partId: null,
+    quantity: 1,
+    unitPriceCents: 0,
+    discountCents: 0,
+  }
 }
 
 export function validateItems(items: OrderItemInput[]): string | null {
@@ -51,7 +67,9 @@ export function ItemsEditor({
   PartPicker?: (props: PartPickerProps) => React.ReactNode
 }) {
   const editable = itemsEditable(order.status)
-  const [rows, setRows] = useState<Row[]>(() => order.items.map((it) => ({ ...it, key: it.id ?? newKey() })))
+  const [rows, setRows] = useState<Row[]>(() =>
+    order.items.map((it) => ({ ...it, key: it.id ?? newKey() })),
+  )
   const [discount, setDiscount] = useState<number | null>(order.discountCents)
   const [dirty, setDirty] = useState(false)
   const save = useOrderMutation(order.id, () =>
@@ -75,7 +93,8 @@ export function ItemsEditor({
         <Alert>
           <AlertTriangle />
           <AlertDescription>
-            OS já aprovada: adicionar ou remover peças ajusta o estoque na hora. Confirme acréscimos com o cliente.
+            OS já aprovada: adicionar ou remover peças ajusta o estoque na hora. Confirme acréscimos
+            com o cliente.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -105,7 +124,11 @@ export function ItemsEditor({
               <TableRow key={r.key}>
                 <TableCell>
                   <span className="inline-flex items-center gap-1 text-xs">
-                    {r.type === "SERVICO" ? <Wrench className="size-3.5" /> : <Package className="size-3.5" />}
+                    {r.type === "SERVICO" ? (
+                      <Wrench className="size-3.5" />
+                    ) : (
+                      <Package className="size-3.5" />
+                    )}
                     {r.type === "SERVICO" ? "Serviço" : "Peça"}
                   </span>
                 </TableCell>
@@ -150,7 +173,9 @@ export function ItemsEditor({
                     {r.type === "PECA" ? formatCents(r.unitCostCents ?? null) : "—"}
                   </TableCell>
                 ) : null}
-                <TableCell className="text-right font-medium tabular-nums">{formatCents(itemTotal(r))}</TableCell>
+                <TableCell className="text-right font-medium tabular-nums">
+                  {formatCents(itemTotal(r))}
+                </TableCell>
                 {editable ? (
                   <TableCell>
                     <Button
@@ -209,7 +234,10 @@ export function ItemsEditor({
               <TableCell colSpan={showCosts ? 6 : 5} className="text-right font-semibold">
                 Total da OS
               </TableCell>
-              <TableCell className="text-right text-base font-semibold tabular-nums" data-testid="total-geral">
+              <TableCell
+                className="text-right text-base font-semibold tabular-nums"
+                data-testid="total-geral"
+              >
                 {formatCents(totals.totalCents)}
               </TableCell>
               {editable ? <TableCell /> : null}

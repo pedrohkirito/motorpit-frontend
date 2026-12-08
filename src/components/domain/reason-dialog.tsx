@@ -4,7 +4,14 @@ import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 /** Confirmação com motivo opcional ou obrigatório (recusar, cancelar, estornar...). */
 export function ReasonDialog({
@@ -45,13 +52,22 @@ export function ReasonDialog({
         </DialogHeader>
         <div className="grid gap-1.5">
           <Label htmlFor="reason">Motivo{requireReason ? "" : " (opcional)"}</Label>
-          <Textarea id="reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Textarea
+            id="reason"
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Voltar
           </Button>
-          <Button variant={destructive ? "destructive" : "default"} disabled={invalid || pending} onClick={() => onConfirm(reason.trim())}>
+          <Button
+            variant={destructive ? "destructive" : "default"}
+            disabled={invalid || pending}
+            onClick={() => onConfirm(reason.trim())}
+          >
             {confirmLabel}
           </Button>
         </DialogFooter>

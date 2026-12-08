@@ -39,7 +39,9 @@ export function PrintView() {
               <td className="py-1">{i.description}</td>
               <td className="py-1 text-right">{formatNumber(i.quantity)}</td>
               <td className="py-1 text-right">{formatCents(i.unitPriceCents)}</td>
-              <td className="py-1 text-right">{i.discountCents ? formatCents(i.discountCents) : "—"}</td>
+              <td className="py-1 text-right">
+                {i.discountCents ? formatCents(i.discountCents) : "—"}
+              </td>
               <td className="py-1 text-right">{formatCents(i.totalCents)}</td>
             </tr>
           ))}
@@ -66,7 +68,9 @@ export function PrintView() {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-lg font-bold">{isQuote ? "Orçamento" : "Ordem de serviço"} nº {o.number}</div>
+          <div className="text-lg font-bold">
+            {isQuote ? "Orçamento" : "Ordem de serviço"} nº {o.number}
+          </div>
           <div className="text-xs">Emitido em {formatDate(new Date())}</div>
           <div className="text-xs">Situação: {ORDER_STATUS_LABELS[o.status]}</div>
         </div>
@@ -122,7 +126,9 @@ export function PrintView() {
           <span className="font-semibold">Observações:</span> {o.customerNotes}
         </p>
       ) : null}
-      {isQuote && o.quoteValidUntil ? <p className="mb-6 text-xs">Orçamento válido até {formatDate(o.quoteValidUntil)}.</p> : null}
+      {isQuote && o.quoteValidUntil ? (
+        <p className="mb-6 text-xs">Orçamento válido até {formatDate(o.quoteValidUntil)}.</p>
+      ) : null}
       <footer className="mt-12 grid grid-cols-2 gap-10 text-center text-xs">
         <div className="border-t border-black pt-1">Assinatura do cliente</div>
         <div className="border-t border-black pt-1">{w.name}</div>

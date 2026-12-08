@@ -18,8 +18,15 @@ export function TransitionBar({ order }: { order: ServiceOrder }) {
   const [pending, setPending] = useState<Transition | null>(null)
   // Mesma chave enquanto o diálogo está aberto: repetir o clique não duplica efeitos.
   const [key, setKey] = useState(newIdempotencyKey)
-  const run = useOrderMutation(order.id, (p: { t: Transition; reason?: string; payment?: DeliverPayment }) =>
-    ordersApi.transition(order.id, p.t.action, { version: order.version, reason: p.reason, payment: p.payment }, key),
+  const run = useOrderMutation(
+    order.id,
+    (p: { t: Transition; reason?: string; payment?: DeliverPayment }) =>
+      ordersApi.transition(
+        order.id,
+        p.t.action,
+        { version: order.version, reason: p.reason, payment: p.payment },
+        key,
+      ),
   )
 
   function execute(t: Transition, extra: { reason?: string; payment?: DeliverPayment } = {}) {
@@ -61,7 +68,11 @@ export function TransitionBar({ order }: { order: ServiceOrder }) {
         <ReasonDialog
           open
           onOpenChange={(o) => !o && setPending(null)}
-          title={pending.action === "reject" ? `Recusar orçamento #${order.number}` : `Cancelar OS #${order.number}`}
+          title={
+            pending.action === "reject"
+              ? `Recusar orçamento #${order.number}`
+              : `Cancelar OS #${order.number}`
+          }
           description={
             pending.action === "cancel" && order.status !== "ORCAMENTO"
               ? "As peças baixadas voltam ao estoque e as contas em aberto da OS são canceladas."

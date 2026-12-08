@@ -8,7 +8,11 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { ordersApi } from "@/features/service-orders/api"
 import { useOrderMutation } from "@/features/service-orders/hooks"
-import type { ChecklistStatus, OrderChecklistItem, ServiceOrder } from "@/features/service-orders/types"
+import type {
+  ChecklistStatus,
+  OrderChecklistItem,
+  ServiceOrder,
+} from "@/features/service-orders/types"
 import { compressImage, uploadFile } from "@/features/files/upload"
 import { errorMessage } from "@/lib/api/client"
 
@@ -28,7 +32,9 @@ export function Checklist({ order }: { order: ServiceOrder }) {
   const locked = order.status === "ENTREGUE" || order.status === "CANCELADO"
   const [items, setItems] = useState<OrderChecklistItem[]>(order.checklist)
   const [dirty, setDirty] = useState(false)
-  const save = useOrderMutation(order.id, () => ordersApi.saveChecklist(order.id, order.version, items))
+  const save = useOrderMutation(order.id, () =>
+    ordersApi.saveChecklist(order.id, order.version, items),
+  )
   const set = (id: string, p: Partial<OrderChecklistItem>) => {
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)))
     setDirty(true)
@@ -38,7 +44,10 @@ export function Checklist({ order }: { order: ServiceOrder }) {
       <h3 className="font-medium">Checklist de entrada</h3>
       <ul className="grid gap-2" aria-label="Checklist de entrada">
         {items.map((it) => (
-          <li key={it.id} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-md border px-3 py-2">
+          <li
+            key={it.id}
+            className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-md border px-3 py-2"
+          >
             <span className="text-sm">{it.label}</span>
             <div role="radiogroup" aria-label={it.label} className="flex gap-1">
               {(Object.keys(CHECKLIST_LABELS) as ChecklistStatus[]).map((s) => (
@@ -72,7 +81,11 @@ export function Checklist({ order }: { order: ServiceOrder }) {
         <div>
           <Button
             disabled={!dirty || save.isPending}
-            onClick={() => save.mutate(undefined, { onSuccess: () => (setDirty(false), toast.success("Checklist salvo.")) })}
+            onClick={() =>
+              save.mutate(undefined, {
+                onSuccess: () => (setDirty(false), toast.success("Checklist salvo.")),
+              })
+            }
           >
             Salvar checklist
           </Button>
@@ -86,8 +99,12 @@ export function Photos({ order }: { order: ServiceOrder }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [caption, setCaption] = useState("")
   const [uploading, setUploading] = useState(false)
-  const add = useOrderMutation(order.id, (p: { fileKey: string; caption: string | null }) => ordersApi.addPhoto(order.id, p.fileKey, p.caption))
-  const remove = useOrderMutation(order.id, (photoId: string) => ordersApi.removePhoto(order.id, photoId))
+  const add = useOrderMutation(order.id, (p: { fileKey: string; caption: string | null }) =>
+    ordersApi.addPhoto(order.id, p.fileKey, p.caption),
+  )
+  const remove = useOrderMutation(order.id, (photoId: string) =>
+    ordersApi.removePhoto(order.id, photoId),
+  )
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return
@@ -112,7 +129,13 @@ export function Photos({ order }: { order: ServiceOrder }) {
     <section className="grid gap-3">
       <h3 className="font-medium">Fotos</h3>
       <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label="Legenda da foto" placeholder="Legenda (ex.: risco na porta)" className="max-w-xs" value={caption} onChange={(e) => setCaption(e.target.value)} />
+        <Input
+          aria-label="Legenda da foto"
+          placeholder="Legenda (ex.: risco na porta)"
+          className="max-w-xs"
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
+        />
         <input
           ref={fileRef}
           type="file"
@@ -133,10 +156,19 @@ export function Photos({ order }: { order: ServiceOrder }) {
           {order.photos.map((p) => (
             <li key={p.id} className="overflow-hidden rounded-md border">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={p.caption ?? "Foto do veículo"} className="aspect-video w-full object-cover" />
+              <img
+                src={p.url}
+                alt={p.caption ?? "Foto do veículo"}
+                className="aspect-video w-full object-cover"
+              />
               <div className="flex items-center justify-between gap-2 p-2 text-xs">
                 <span className="truncate">{p.caption ?? "Sem legenda"}</span>
-                <Button variant="ghost" size="icon-sm" aria-label="Remover foto" onClick={() => remove.mutate(p.id)}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Remover foto"
+                  onClick={() => remove.mutate(p.id)}
+                >
                   <Trash2 />
                 </Button>
               </div>

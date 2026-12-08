@@ -16,7 +16,9 @@ export function buildInstallments(
   firstDueDate?: string,
 ): InstallmentInput[] {
   const n = method.settlesImmediately || !method.allowsInstallments ? 1 : Math.max(1, count)
-  const first = method.settlesImmediately ? today : (firstDueDate ?? addDaysISO(today, method.receivingDays ?? 30))
+  const first = method.settlesImmediately
+    ? today
+    : (firstDueDate ?? addDaysISO(today, method.receivingDays ?? 30))
   return splitInstallments(totalCents, n).map((amountCents, i) => ({
     number: i + 1,
     dueDate: addMonthsISO(first, i),
@@ -24,6 +26,13 @@ export function buildInstallments(
   }))
 }
 
-export function installmentsMatchTotal(installments: InstallmentInput[], totalCents: number): boolean {
-  return installments.length > 0 && installments.every((i) => i.amountCents > 0) && sumCents(installments.map((i) => i.amountCents)) === totalCents
+export function installmentsMatchTotal(
+  installments: InstallmentInput[],
+  totalCents: number,
+): boolean {
+  return (
+    installments.length > 0 &&
+    installments.every((i) => i.amountCents > 0) &&
+    sumCents(installments.map((i) => i.amountCents)) === totalCents
+  )
 }

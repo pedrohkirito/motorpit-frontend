@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { PageHeader } from "@/components/domain/page-header"
 import { Field } from "@/components/domain/field"
 import { CustomerPicker } from "@/features/customers/customer-picker"
@@ -76,7 +82,9 @@ export function NewOrder() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-medium">{customer.data.name}</div>
-                  <div className="text-muted-foreground text-xs">{customer.data.vehicleCount} veículo(s)</div>
+                  <div className="text-muted-foreground text-xs">
+                    {customer.data.vehicleCount} veículo(s)
+                  </div>
                 </div>
                 <Button
                   variant="outline"
@@ -104,7 +112,9 @@ export function NewOrder() {
             </CardHeader>
             <CardContent>
               {vehicleList.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Este cliente ainda não tem veículo. Cadastre um.</p>
+                <p className="text-muted-foreground text-sm">
+                  Este cliente ainda não tem veículo. Cadastre um.
+                </p>
               ) : (
                 <Select value={vehicleId} onValueChange={setVehicleId}>
                   <SelectTrigger aria-label="Veículo" className="w-full">
@@ -140,16 +150,31 @@ export function NewOrder() {
                       : undefined
                 }
               >
-                <Input id="n-km" inputMode="numeric" value={mileage} onChange={(e) => setMileage(e.target.value)} />
+                <Input
+                  id="n-km"
+                  inputMode="numeric"
+                  value={mileage}
+                  onChange={(e) => setMileage(e.target.value)}
+                />
               </Field>
               <Field label="Previsão de entrega" htmlFor="n-exp">
-                <Input id="n-exp" type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
+                <Input
+                  id="n-exp"
+                  type="date"
+                  value={expected}
+                  onChange={(e) => setExpected(e.target.value)}
+                />
               </Field>
               <Field label="Mecânico responsável" htmlFor="n-mech">
                 <MechanicSelect id="n-mech" value={mechanicId} onChange={setMechanicId} />
               </Field>
               <Field label="Relato do cliente" htmlFor="n-complaint" className="col-span-3">
-                <Textarea id="n-complaint" rows={3} value={complaint} onChange={(e) => setComplaint(e.target.value)} />
+                <Textarea
+                  id="n-complaint"
+                  rows={3}
+                  value={complaint}
+                  onChange={(e) => setComplaint(e.target.value)}
+                />
               </Field>
               <div className="col-span-3">
                 <Button disabled={mileageInvalid || create.isPending} onClick={submit}>
@@ -160,8 +185,20 @@ export function NewOrder() {
           </Card>
         ) : null}
       </div>
-      <CustomerFormDialog customer={null} open={newCustomer} onOpenChange={setNewCustomer} onSaved={(c) => (setCustomerId(c.id), setVehicleId(""))} />
-      {customerId ? <VehicleFormDialog vehicle={null} customerId={customerId} open={newVehicle} onOpenChange={setNewVehicle} /> : null}
+      <CustomerFormDialog
+        customer={null}
+        open={newCustomer}
+        onOpenChange={setNewCustomer}
+        onSaved={(c) => (setCustomerId(c.id), setVehicleId(""))}
+      />
+      {customerId ? (
+        <VehicleFormDialog
+          vehicle={null}
+          customerId={customerId}
+          open={newVehicle}
+          onOpenChange={setNewVehicle}
+        />
+      ) : null}
     </>
   )
 }

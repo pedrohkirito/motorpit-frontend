@@ -15,8 +15,13 @@ export const orderKeys = {
 }
 
 export const useOrders = (f: OrderFilters) =>
-  useQuery({ queryKey: orderKeys.list(f), queryFn: () => ordersApi.list(f), placeholderData: keepPreviousData })
-export const useOrder = (id: string) => useQuery({ queryKey: orderKeys.detail(id), queryFn: () => ordersApi.get(id), enabled: !!id })
+  useQuery({
+    queryKey: orderKeys.list(f),
+    queryFn: () => ordersApi.list(f),
+    placeholderData: keepPreviousData,
+  })
+export const useOrder = (id: string) =>
+  useQuery({ queryKey: orderKeys.detail(id), queryFn: () => ordersApi.get(id), enabled: !!id })
 export const useOrderEvents = (id: string) =>
   useQuery({ queryKey: orderKeys.events(id), queryFn: () => ordersApi.events(id), enabled: !!id })
 export const usePrintData = (id: string) =>
@@ -41,7 +46,9 @@ export function useOrderMutation<TInput>(id: string, fn: (input: TInput) => Prom
     },
     onError: (err) => {
       if (err instanceof ApiError && err.code === "CONFLITO_VERSAO") {
-        toast.error("Esta OS foi alterada em outra aba ou por outra pessoa. Os dados foram recarregados.")
+        toast.error(
+          "Esta OS foi alterada em outra aba ou por outra pessoa. Os dados foram recarregados.",
+        )
         void qc.invalidateQueries({ queryKey: orderKeys.detail(id) })
       } else {
         toast.error(errorMessage(err))

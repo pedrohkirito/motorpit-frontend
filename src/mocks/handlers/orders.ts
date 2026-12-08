@@ -25,7 +25,12 @@ const json = async <T>(r: Request) => (await r.json()) as T
  */
 export const orderEffects: {
   onItemsChange: (o: MockOrder, next: MockOrder["items"]) => Response | void
-  onTransition: (o: MockOrder, from: OrderStatus, to: OrderStatus, user: MockUser) => Response | void
+  onTransition: (
+    o: MockOrder,
+    from: OrderStatus,
+    to: OrderStatus,
+    user: MockUser,
+  ) => Response | void
   enrichItem: (item: MockOrder["items"][number]) => MockOrder["items"][number]
 } = {
   onItemsChange: () => undefined,
@@ -37,7 +42,10 @@ const idempotency = new Map<string, ServiceOrder>()
 
 function vehicleDescription(vehicleId: string) {
   const v = db().vehicles.find((x) => x.id === vehicleId)
-  return { plate: v?.plate ?? "", description: v ? [v.brand, v.model, v.year].filter(Boolean).join(" ") : "" }
+  return {
+    plate: v?.plate ?? "",
+    description: v ? [v.brand, v.model, v.year].filter(Boolean).join(" ") : "",
+  }
 }
 
 function userName(id: string | null) {
@@ -127,10 +135,28 @@ function find(id: string) {
 
 const notFound = () => apiError(404, "NAO_ENCONTRADO", "OS não encontrada.")
 const conflict = () =>
-  apiError(409, "CONFLITO_VERSAO", "Esta OS foi alterada por outra pessoa. Recarregue para ver a versão atual.")
+  apiError(
+    409,
+    "CONFLITO_VERSAO",
+    "Esta OS foi alterada por outra pessoa. Recarregue para ver a versão atual.",
+  )
 
-function addEvent(o: MockOrder, from: OrderStatus | null, to: OrderStatus, user: MockUser, reason: string | null) {
-  db().orderEvents.push({ id: uid(), orderId: o.id, from, to, at: nowISO(), userId: user.id, reason })
+function addEvent(
+  o: MockOrder,
+  from: OrderStatus | null,
+  to: OrderStatus,
+  user: MockUser,
+  reason: string | null,
+) {
+  db().orderEvents.push({
+    id: uid(),
+    orderId: o.id,
+    from,
+    to,
+    at: nowISO(),
+    userId: user.id,
+    reason,
+  })
 }
 
 function bumpMileage(o: MockOrder) {
@@ -142,19 +168,31 @@ function validatePayment(o: MockOrder, payment: DeliverPayment | undefined): Res
   const total = orderTotals(o).totalCents
   if (total === 0) return null
   if (!payment?.paymentMethodId || !payment.installments?.length)
-    return apiError(400, "VALIDACAO", "Informe a forma de pagamento.", [{ path: "payment", message: "Obrigatório" }])
+    return apiError(400, "VALIDACAO", "Informe a forma de pagamento.", [
+      { path: "payment", message: "Obrigatório" },
+    ])
   const pm = db().paymentMethods.find((p) => p.id === payment.paymentMethodId && p.active)
   if (!pm) return apiError(400, "VALIDACAO", "Forma de pagamento inválida.")
   if (!pm.allowsInstallments && payment.installments.length > 1)
     return apiError(400, "VALIDACAO", "Esta forma de pagamento não aceita parcelamento.")
   const sum = payment.installments.reduce((s, i) => s + i.amountCents, 0)
-  if (sum !== total) return apiError(400, "VALIDACAO", "A soma das parcelas precisa ser igual ao total da OS.")
+  if (sum !== total)
+    return apiError(400, "VALIDACAO", "A soma das parcelas precisa ser igual ao total da OS.")
   if (payment.installments.some((i) => i.amountCents <= 0))
     return apiError(400, "VALIDACAO", "Parcelas precisam ter valor positivo.")
   return null
 }
 
-const ACTIONS: TransitionAction[] = ["approve", "reject", "start", "ready", "reopen-execution", "deliver", "cancel", "back-to-quote"]
+const ACTIONS: TransitionAction[] = [
+  "approve",
+  "reject",
+  "start",
+  "ready",
+  "reopen-execution",
+  "deliver",
+  "cancel",
+  "back-to-quote",
+]
 
 export const orderHandlers = [
   http.get(
@@ -162,7 +200,10 @@ export const orderHandlers = [
     authed((_u, { request }) => {
       const url = new URL(request.url)
       const sp = url.searchParams
-      const statuses = sp.getAll("status").flatMap((s) => s.split(",")).filter(Boolean)
+      const statuses = sp
+        .getAll("status")
+        .flatMap((s) => s.split(","))
+        .filter(Boolean)
       const q = sp.get("q")
       const from = sp.get("from")
       const to = sp.get("to")
@@ -177,7 +218,8 @@ export const orderHandlers = [
         .filter((o) => !to || localDate(o.openedAt) <= to)
         .filter((o) => {
           if (!q) return true
-          if (/^#?\d+$/.test(q.trim()) && String(o.number) === q.trim().replace("#", "")) return true
+          if (/^#?\d+$/.test(q.trim()) && String(o.number) === q.trim().replace("#", ""))
+            return true
           const c = s.customers.find((x) => x.id === o.customerId)
           return matchesQuery(q, c?.name, vehicleDescription(o.vehicleId).plate)
         })
@@ -221,7 +263,12 @@ export const orderHandlers = [
         internalNotes: null,
         discountCents: 0,
         items: [],
-        checklist: s.checklist.map((c) => ({ id: c.id, label: c.label, status: "NAO_VERIFICADO", note: null })),
+        checklist: s.checklist.map((c) => ({
+          id: c.id,
+          label: c.label,
+          status: "NAO_VERIFICADO",
+          note: null,
+        })),
         photos: [],
         quoteValidUntil: addDaysISO(todayISO(), s.workshop.quoteValidityDays),
         openedAt: nowISO(),
@@ -270,14 +317,22 @@ export const orderHandlers = [
       if (!o) return notFound()
       const key = request.headers.get("Idempotency-Key")
       if (key && idempotency.has(key)) return HttpResponse.json(idempotency.get(key))
-      const input = await json<{ version: number; items: OrderItemInput[]; discountCents: number }>(request)
+      const input = await json<{ version: number; items: OrderItemInput[]; discountCents: number }>(
+        request,
+      )
       if (input.version !== o.version) return conflict()
       if (!itemsEditable(o.status))
         return apiError(409, "OS_TRAVADA", "Os itens desta OS não podem mais ser alterados.")
       const details = input.items.flatMap((it, i) => [
-        ...(!it.description?.trim() ? [{ path: `items.${i}.description`, message: "Obrigatório" }] : []),
-        ...(!(it.quantity > 0) ? [{ path: `items.${i}.quantity`, message: "Deve ser maior que zero" }] : []),
-        ...(it.unitPriceCents < 0 ? [{ path: `items.${i}.unitPriceCents`, message: "Inválido" }] : []),
+        ...(!it.description?.trim()
+          ? [{ path: `items.${i}.description`, message: "Obrigatório" }]
+          : []),
+        ...(!(it.quantity > 0)
+          ? [{ path: `items.${i}.quantity`, message: "Deve ser maior que zero" }]
+          : []),
+        ...(it.unitPriceCents < 0
+          ? [{ path: `items.${i}.unitPriceCents`, message: "Inválido" }]
+          : []),
       ])
       if (details.length) return apiError(400, "VALIDACAO", "Confira os itens destacados.", details)
       const next = input.items.map((it) => {
@@ -355,7 +410,14 @@ export const orderHandlers = [
       const rows = db()
         .orderEvents.filter((e) => e.orderId === params.id)
         .sort((a, b) => a.at.localeCompare(b.at))
-        .map((e) => ({ id: e.id, from: e.from, to: e.to, at: e.at, reason: e.reason, userName: userName(e.userId) ?? "" }))
+        .map((e) => ({
+          id: e.id,
+          from: e.from,
+          to: e.to,
+          at: e.at,
+          reason: e.reason,
+          userName: userName(e.userId) ?? "",
+        }))
       return HttpResponse.json(rows)
     }),
   ),
@@ -363,7 +425,9 @@ export const orderHandlers = [
     `${API}/service-orders/:id/print`,
     authed((user, { params }) => {
       const o = find(params.id!)
-      return o ? HttpResponse.json({ order: orderDto(o, user), workshop: db().workshop }) : notFound()
+      return o
+        ? HttpResponse.json({ order: orderDto(o, user), workshop: db().workshop })
+        : notFound()
     }),
   ),
   http.post(
@@ -375,7 +439,9 @@ export const orderHandlers = [
       if (!o) return notFound()
       const key = request.headers.get("Idempotency-Key")
       if (key && idempotency.has(key)) return HttpResponse.json(idempotency.get(key))
-      const body = await json<{ version: number; reason?: string; payment?: DeliverPayment }>(request)
+      const body = await json<{ version: number; reason?: string; payment?: DeliverPayment }>(
+        request,
+      )
       if (body.version !== o.version) return conflict()
       const t = TRANSITIONS[o.status].find((x) => x.action === action)
       if (!t) return apiError(409, "TRANSICAO_INVALIDA", "Esta mudança de status não é permitida.")
@@ -383,7 +449,9 @@ export const orderHandlers = [
         return apiError(403, "SEM_PERMISSAO", "Você não tem permissão para esta ação.")
       const reason = body.reason?.trim() || null
       if (t.needsReason && !reason)
-        return apiError(400, "VALIDACAO", "Informe o motivo.", [{ path: "reason", message: "Obrigatório" }])
+        return apiError(400, "VALIDACAO", "Informe o motivo.", [
+          { path: "reason", message: "Obrigatório" },
+        ])
       if (action === "approve" && o.items.length === 0)
         return apiError(409, "OS_SEM_ITENS", "Inclua ao menos um serviço ou peça antes de aprovar.")
       if (action === "deliver") {

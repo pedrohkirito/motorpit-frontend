@@ -18,7 +18,10 @@ export interface OrderItem {
   unitCostCents?: number | null
 }
 
-export type OrderItemInput = Pick<OrderItem, "id" | "type" | "description" | "partId" | "quantity" | "unitPriceCents" | "discountCents">
+export type OrderItemInput = Pick<
+  OrderItem,
+  "id" | "type" | "description" | "partId" | "quantity" | "unitPriceCents" | "discountCents"
+>
 
 export interface OrderChecklistItem {
   id: string
@@ -121,7 +124,16 @@ export interface CreateOrderInput {
 }
 
 export type UpdateOrderInput = Partial<
-  Pick<ServiceOrder, "mileage" | "mechanicId" | "expectedDeliveryAt" | "complaint" | "diagnosis" | "customerNotes" | "internalNotes">
+  Pick<
+    ServiceOrder,
+    | "mileage"
+    | "mechanicId"
+    | "expectedDeliveryAt"
+    | "complaint"
+    | "diagnosis"
+    | "customerNotes"
+    | "internalNotes"
+  >
 >
 
 export interface PrintData {

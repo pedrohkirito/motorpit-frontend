@@ -16,11 +16,15 @@ export function MoneyInput({ value, onValueChange, className, onBlur, ...rest }:
   const [lastValue, setLastValue] = useState(value)
   if (value !== lastValue) {
     setLastValue(value)
-    if (parseToCents(text) !== value) setText(centsToInput(value))
+    const parsed = parseToCents(text)
+    // Campo vazio equivale a zero quando o pai normaliza `null` para 0.
+    if (parsed !== value && !(parsed === null && value === 0)) setText(centsToInput(value))
   }
   return (
     <div className={cn("relative", className)}>
-      <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-sm">R$</span>
+      <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-sm">
+        R$
+      </span>
       <Input
         {...rest}
         inputMode="decimal"
