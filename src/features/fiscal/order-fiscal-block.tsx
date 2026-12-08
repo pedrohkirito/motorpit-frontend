@@ -22,8 +22,10 @@ export function OrderFiscalBlock({ order }: { order: ServiceOrder }) {
   const [previewing, setPreviewing] = useState<FiscalDocType | null>(null)
   const docs = data?.data ?? []
   const allowed =
-    order.status === "ENTREGUE" || (order.status === "PRONTO" && !!settings.data?.allowBeforeDelivery)
-  const amount = (t: FiscalDocType) => (t === "NFE" ? order.totals.partsCents : order.totals.servicesCents)
+    order.status === "ENTREGUE" ||
+    (order.status === "PRONTO" && !!settings.data?.allowBeforeDelivery)
+  const amount = (t: FiscalDocType) =>
+    t === "NFE" ? order.totals.partsCents : order.totals.servicesCents
 
   return (
     <div className="grid gap-3">

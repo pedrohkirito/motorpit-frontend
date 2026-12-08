@@ -31,6 +31,8 @@ export const orderEffects: {
     to: OrderStatus,
     user: MockUser,
   ) => Response | void
+  /** Regras de outros módulos que podem barrar uma transição (ex.: nota emitida). */
+  guards: ((o: MockOrder, from: OrderStatus, to: OrderStatus) => Response | void)[]
   /** Depois de aplicar a transição (o status e o pagamento já estão na OS). */
   afterTransition: (o: MockOrder, from: OrderStatus, to: OrderStatus, user: MockUser) => void
   enrichItem: (item: MockOrder["items"][number]) => MockOrder["items"][number]
@@ -38,6 +40,7 @@ export const orderEffects: {
   onItemsChange: () => undefined,
   onTransition: () => undefined,
   afterTransition: () => undefined,
+  guards: [],
   enrichItem: (i) => i,
 }
 
@@ -462,6 +465,10 @@ export const orderHandlers = [
         if (invalid) return invalid
       }
       const from = o.status
+      for (const guard of orderEffects.guards) {
+        const blocked = guard(o, from, t.to)
+        if (blocked) return blocked
+      }
       const refused = orderEffects.onTransition(o, from, t.to, user)
       if (refused) return refused
       o.status = t.to

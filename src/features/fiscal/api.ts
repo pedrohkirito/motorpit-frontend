@@ -24,7 +24,10 @@ export const fiscalApi = {
   saveSettings: (input: FiscalSettingsInput) =>
     apiFetch<FiscalSettings>("/v1/fiscal/settings", { method: "PUT", body: input }),
   uploadCertificate: (input: CertificateInput) =>
-    apiFetch<FiscalSettings["certificate"]>("/v1/fiscal/certificate", { method: "POST", body: input }),
+    apiFetch<FiscalSettings["certificate"]>("/v1/fiscal/certificate", {
+      method: "POST",
+      body: input,
+    }),
   preview: (orderId: string, type: FiscalDocType) =>
     apiFetch<FiscalPreview>(`/v1/service-orders/${orderId}/fiscal/preview`, { query: { type } }),
   emit: (orderId: string, type: FiscalDocType, idempotencyKey: string) =>

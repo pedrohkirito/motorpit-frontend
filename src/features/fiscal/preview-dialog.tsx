@@ -101,7 +101,9 @@ export function PreviewDialog({
                   <TableRow key={idx}>
                     <TableCell>{i.description}</TableCell>
                     <TableCell className="font-mono text-xs">
-                      {type === "NFE" ? `${i.ncm ?? "—"} / ${i.cfop ?? "—"}` : (p.serviceCode ?? "—")}
+                      {type === "NFE"
+                        ? `${i.ncm ?? "—"} / ${i.cfop ?? "—"}`
+                        : (p.serviceCode ?? "—")}
                     </TableCell>
                     <TableCell className="text-right">{formatNumber(i.quantity)}</TableCell>
                     <TableCell className="text-right">{formatCents(i.unitPriceCents)}</TableCell>

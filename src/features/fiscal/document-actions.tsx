@@ -76,7 +76,9 @@ function CancelDialog({ doc, onClose }: { doc: FiscalDocument; onClose: () => vo
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancelar {DOC_TYPE_LABELS[doc.type]} nº {doc.number}</DialogTitle>
+          <DialogTitle>
+            Cancelar {DOC_TYPE_LABELS[doc.type]} nº {doc.number}
+          </DialogTitle>
           <DialogDescription>
             O cancelamento é enviado à prefeitura/SEFAZ e não pode ser desfeito.
           </DialogDescription>
@@ -123,7 +125,12 @@ function MailDialog({ doc, onClose }: { doc: FiscalDocument; onClose: () => void
           <DialogDescription>Em branco, vai para o e-mail do cliente cadastrado.</DialogDescription>
         </DialogHeader>
         <Field label="Outro e-mail (opcional)" htmlFor="fm-email">
-          <Input id="fm-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id="fm-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
