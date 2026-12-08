@@ -62,9 +62,11 @@ export function PartDetail() {
             <Button variant="outline" onClick={() => toggle.mutate(!p.active)}>
               {p.active ? "Inativar" : "Reativar"}
             </Button>
-            <Button onClick={() => setAdjusting(true)}>
-              <SlidersHorizontal /> Ajustar saldo
-            </Button>
+            {can(PERMISSIONS.ESTOQUE_AJUSTAR) ? (
+              <Button onClick={() => setAdjusting(true)}>
+                <SlidersHorizontal /> Ajustar saldo
+              </Button>
+            ) : null}
           </>
         }
       />

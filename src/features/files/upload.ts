@@ -22,7 +22,7 @@ export async function uploadFile(
   const res = await fetch(presign.uploadUrl, {
     method: "PUT",
     body: file,
-    headers: { "Content-Type": contentType },
+    headers: { "Content-Type": contentType, ...presign.headers },
   })
   if (!res.ok) throw new Error("Falha ao enviar o arquivo. Tente novamente.")
   return presign.fileKey

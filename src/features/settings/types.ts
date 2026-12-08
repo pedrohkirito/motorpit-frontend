@@ -93,4 +93,7 @@ export interface PresignInput {
 export interface PresignResult {
   uploadUrl: string
   fileKey: string
+  expiresInSeconds?: number
+  /** Cabeçalhos que o PUT no S3 precisa enviar (assinados junto com a URL). */
+  headers?: Record<string, string>
 }

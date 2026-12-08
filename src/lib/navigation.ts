@@ -1,5 +1,16 @@
 import type { LucideIcon } from "lucide-react"
-import { ClipboardList, Home, Package, Settings, ShoppingCart, Truck, Users } from "lucide-react"
+import {
+  ArrowDownCircle,
+  ArrowUpCircle,
+  ClipboardList,
+  Home,
+  LineChart,
+  Package,
+  Settings,
+  ShoppingCart,
+  Truck,
+  Users,
+} from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -30,6 +41,24 @@ export const NAVIGATION: NavGroup[] = [
       { label: "Estoque", href: "/estoque/", icon: Package },
       { label: "Compras", href: "/compras/", icon: ShoppingCart },
       { label: "Fornecedores", href: "/fornecedores/", icon: Truck },
+    ],
+  },
+  {
+    label: "Financeiro",
+    items: [
+      { label: "Contas a receber", href: "/financeiro/receber/", icon: ArrowDownCircle },
+      {
+        label: "Contas a pagar",
+        href: "/financeiro/pagar/",
+        icon: ArrowUpCircle,
+        permission: "financeiro.ver_custos",
+      },
+      {
+        label: "Fluxo de caixa",
+        href: "/financeiro/fluxo-de-caixa/",
+        icon: LineChart,
+        permission: "financeiro.ver_custos",
+      },
     ],
   },
   {

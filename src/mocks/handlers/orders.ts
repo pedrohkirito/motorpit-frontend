@@ -31,10 +31,13 @@ export const orderEffects: {
     to: OrderStatus,
     user: MockUser,
   ) => Response | void
+  /** Depois de aplicar a transição (o status e o pagamento já estão na OS). */
+  afterTransition: (o: MockOrder, from: OrderStatus, to: OrderStatus, user: MockUser) => void
   enrichItem: (item: MockOrder["items"][number]) => MockOrder["items"][number]
 } = {
   onItemsChange: () => undefined,
   onTransition: () => undefined,
+  afterTransition: () => undefined,
   enrichItem: (i) => i,
 }
 
@@ -475,6 +478,7 @@ export const orderHandlers = [
         o.payment = body.payment ?? null
       }
       addEvent(o, from, t.to, user, reason)
+      orderEffects.afterTransition(o, from, t.to, user)
       persist()
       const dto = orderDto(o, user)
       if (key) idempotency.set(key, dto)

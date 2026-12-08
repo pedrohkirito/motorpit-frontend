@@ -48,6 +48,8 @@ export interface MockState {
   stockMovements: MockMovement[]
   suppliers: Supplier[]
   purchases: MockPurchase[]
+  accounts: MockAccount[]
+  settlements: MockSettlement[]
 }
 
 /** Credenciais de exemplo (só na API simulada). */
@@ -117,6 +119,40 @@ export interface MockPurchase {
   createdAt: string
 }
 
+export interface MockAccount {
+  id: string
+  kind: "receivables" | "payables"
+  /** customerId (receber) ou supplierId (pagar). */
+  partyId: string | null
+  partyName: string | null
+  serviceOrderId: string | null
+  purchaseId: string | null
+  description: string
+  categoryId: string | null
+  installmentNumber: number
+  installmentCount: number
+  amountCents: number
+  dueDate: string
+  paymentMethodId: string | null
+  cancelled: boolean
+  cancelReason: string | null
+  version: number
+  createdAt: string
+}
+
+export interface MockSettlement {
+  id: string
+  accountId: string
+  amountCents: number
+  date: string
+  paymentMethodId: string
+  userId: string
+  createdAt: string
+  reversedAt: string | null
+  reversedById: string | null
+  reverseReason: string | null
+}
+
 export const MOCK_USERS = {
   admin: { email: "admin@oficina.com", password: "motorpit123" },
   atendente: { email: "atendente@oficina.com", password: "motorpit123" },
@@ -130,7 +166,7 @@ function user(id: string, name: string, email: string, role: Role): MockUser {
 
 export function createSeed(): MockState {
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     company: { id: "company-1", name: "Oficina Piloto" },
     sessionUserId: null,
     workshop: {
@@ -477,6 +513,79 @@ export function createSeed(): MockState {
       mov("mv-5", "p-2", "SAIDA_OS", -1, 2000, "OS", "os-1", "2026-10-05T13:00:00.000Z"),
       mov("mv-6", "p-3", "SAIDA_OS", -2, 5200, "OS", "os-2", "2026-12-07T14:00:00.000Z"),
     ],
+    accounts: [
+      acc(
+        "ar-1",
+        "receivables",
+        "cust-2",
+        null,
+        "os-1",
+        null,
+        "OS #1",
+        "cat-r0",
+        1,
+        1,
+        56800,
+        "2026-10-06",
+        "pm-pix",
+      ),
+      acc(
+        "ap-1",
+        "payables",
+        "sup-1",
+        null,
+        null,
+        "pur-1",
+        "Compra NF 1234",
+        "cat-d0",
+        1,
+        1,
+        66000,
+        "2026-10-29",
+        "pm-boleto",
+      ),
+      acc(
+        "ap-2",
+        "payables",
+        null,
+        "Imobiliária Central",
+        null,
+        null,
+        "Aluguel dezembro",
+        "cat-d1",
+        1,
+        1,
+        250000,
+        "2026-12-10",
+        "pm-pix",
+      ),
+    ],
+    settlements: [
+      {
+        id: "st-1",
+        accountId: "ar-1",
+        amountCents: 56800,
+        date: "2026-10-06",
+        paymentMethodId: "pm-pix",
+        userId: "user-atendente",
+        createdAt: "2026-10-06T20:00:00.000Z",
+        reversedAt: null,
+        reversedById: null,
+        reverseReason: null,
+      },
+      {
+        id: "st-2",
+        accountId: "ap-1",
+        amountCents: 66000,
+        date: "2026-10-28",
+        paymentMethodId: "pm-boleto",
+        userId: "user-admin",
+        createdAt: "2026-10-28T15:00:00.000Z",
+        reversedAt: null,
+        reversedById: null,
+        reverseReason: null,
+      },
+    ],
     orderEvents: [
       ev("ev-1", "os-1", null, "ORCAMENTO", "2026-10-05T12:00:00.000Z"),
       ev("ev-2", "os-1", "ORCAMENTO", "APROVADO", "2026-10-05T13:00:00.000Z"),
@@ -576,5 +685,41 @@ function mov(
     reason,
     userId: "user-admin",
     at,
+  }
+}
+
+function acc(
+  id: string,
+  kind: MockAccount["kind"],
+  partyId: string | null,
+  partyName: string | null,
+  serviceOrderId: string | null,
+  purchaseId: string | null,
+  description: string,
+  categoryId: string,
+  installmentNumber: number,
+  installmentCount: number,
+  amountCents: number,
+  dueDate: string,
+  paymentMethodId: string | null,
+): MockAccount {
+  return {
+    id,
+    kind,
+    partyId,
+    partyName,
+    serviceOrderId,
+    purchaseId,
+    description,
+    categoryId,
+    installmentNumber,
+    installmentCount,
+    amountCents,
+    dueDate,
+    paymentMethodId,
+    cancelled: false,
+    cancelReason: null,
+    version: 1,
+    createdAt: `${dueDate}T12:00:00.000Z`,
   }
 }

@@ -49,7 +49,8 @@ test("OS do orçamento à entrega com pagamento parcelado", async ({ page }) => 
   await expect(page.getByText("Entregue", { exact: true }).first()).toBeVisible()
   await page.getByRole("tab", { name: "Pagamento e notas" }).click()
   await expect(page.getByText("Crédito parcelado")).toBeVisible()
-  await expect(page.getByText(/Parcela 3\/3: R\$ 100,01/)).toBeVisible()
+  await expect(page.getByText(/Parcela 3\/3 · R\$ 100,01/)).toBeVisible()
+  await expect(page.getByTestId("order-open")).toHaveText("R$ 300,01")
   await page.getByRole("tab", { name: "Histórico" }).click()
   await expect(page.getByText(/Pronto → Entregue|Entregue/).first()).toBeVisible()
 

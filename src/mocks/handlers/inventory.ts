@@ -230,7 +230,7 @@ export const inventoryHandlers = [
       if (key) adjustKeys.add(key)
       persist()
       return HttpResponse.json(partDto(p, user), { status: 201 })
-    }),
+    }, PERMISSIONS.ESTOQUE_AJUSTAR),
   ),
 ]
 
