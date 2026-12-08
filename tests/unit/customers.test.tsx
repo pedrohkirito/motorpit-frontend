@@ -193,7 +193,9 @@ describe("telas de clientes", () => {
     loginAs("admin")
     params = new URLSearchParams("id=veh-1")
     renderWithClient(<VehicleDetail />)
-    expect((await screen.findAllByText("Maria da Silva", { selector: "a" })).length).toBeGreaterThan(0)
+    expect(
+      (await screen.findAllByText("Maria da Silva", { selector: "a" })).length,
+    ).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole("button", { name: "Transferir" }))
     const dialog = await screen.findByRole("dialog")
     await userEvent.click(await within(dialog).findByText("Transportes Kobrasol Ltda"))
