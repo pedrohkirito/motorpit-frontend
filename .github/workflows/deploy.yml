@@ -1,0 +1,84 @@
+name: Deploy
+
+# Publica o export estático no S3 e invalida o CloudFront (plano técnico 9.2).
+# Desligado até a conta AWS existir: roda no push da main só quando a variável
+# de repositório AWS_ENABLED for 'true', ou manualmente (workflow_dispatch).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.event_name == 'workflow_dispatch' || vars.AWS_ENABLED == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # OIDC com a AWS, sem chaves
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+      FRONTEND_BUCKET: ${{ vars.FRONTEND_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://api.motorpit.finzup.com.br' }}
+      NEXT_PUBLIC_API_MOCKING: disabled
+    steps:
+      - name: Conferir configuração
+        run: |
+          missing=0
+          for v in FRONTEND_BUCKET CLOUDFRONT_DISTRIBUTION_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Variável $v não definida no environment production"; missing=1; fi
+          done
+          if [ -z "${{ secrets.AWS_FRONTEND_ROLE_ARN }}" ]; then echo "::error::Secret AWS_FRONTEND_ROLE_ARN não definido"; missing=1; fi
+          exit $missing
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build de produção
+        run: npm run build
+
+      - name: Garantir que o build não leva a API simulada
+        run: rm -f out/mockServiceWorker.js
+
+      - name: Credenciais AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_FRONTEND_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Enviar assets imutáveis (_next/static, cache de 1 ano)
+        run: |
+          aws s3 sync out/_next/static "s3://$FRONTEND_BUCKET/_next/static" \
+            --cache-control "public,max-age=31536000,immutable"
+
+      - name: Enviar o restante (HTML sem cache) e apagar arquivos antigos
+        run: |
+          aws s3 sync out/ "s3://$FRONTEND_BUCKET" --delete \
+            --exclude "_next/static/*" \
+            --cache-control "no-cache"
+
+      - name: Invalidar o CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
