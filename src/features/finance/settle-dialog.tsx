@@ -80,7 +80,12 @@ export function SettleDialog({
             <MoneyInput id="st-amount" value={amount} onValueChange={setAmount} />
           </Field>
           <Field label="Data" htmlFor="st-date">
-            <Input id="st-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input
+              id="st-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </Field>
           <Field label="Forma de pagamento" htmlFor="st-method" className="col-span-2">
             <Select value={methodId} onValueChange={setMethodId}>
@@ -106,7 +111,9 @@ export function SettleDialog({
             onClick={() =>
               settle.mutate(undefined, {
                 onSuccess: () => {
-                  toast.success(kind === "receivables" ? "Recebimento registrado." : "Pagamento registrado.")
+                  toast.success(
+                    kind === "receivables" ? "Recebimento registrado." : "Pagamento registrado.",
+                  )
                   onOpenChange(false)
                 },
               })

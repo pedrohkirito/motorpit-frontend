@@ -108,12 +108,42 @@ export function CashFlowPage() {
         empty="Sem movimento no período."
         columns={[
           { key: "p", header: "Período", cell: (r) => periodLabel(r.period, groupBy) },
-          { key: "ri", header: "Entradas", align: "right", cell: (r) => <Money v={r.realizedInCents} cls="text-emerald-700" /> },
-          { key: "ro", header: "Saídas", align: "right", cell: (r) => <Money v={-r.realizedOutCents} /> },
-          { key: "rb", header: "Saldo realizado", align: "right", cell: (r) => <Money v={r.realizedBalanceCents} cls="font-medium" /> },
-          { key: "ei", header: "A receber", align: "right", cell: (r) => <Money v={r.expectedInCents} cls="text-muted-foreground" /> },
-          { key: "eo", header: "A pagar", align: "right", cell: (r) => <Money v={-r.expectedOutCents} cls="text-muted-foreground" /> },
-          { key: "pb", header: "Saldo projetado", align: "right", cell: (r) => <Money v={r.projectedBalanceCents} cls="font-medium" /> },
+          {
+            key: "ri",
+            header: "Entradas",
+            align: "right",
+            cell: (r) => <Money v={r.realizedInCents} cls="text-emerald-700" />,
+          },
+          {
+            key: "ro",
+            header: "Saídas",
+            align: "right",
+            cell: (r) => <Money v={-r.realizedOutCents} />,
+          },
+          {
+            key: "rb",
+            header: "Saldo realizado",
+            align: "right",
+            cell: (r) => <Money v={r.realizedBalanceCents} cls="font-medium" />,
+          },
+          {
+            key: "ei",
+            header: "A receber",
+            align: "right",
+            cell: (r) => <Money v={r.expectedInCents} cls="text-muted-foreground" />,
+          },
+          {
+            key: "eo",
+            header: "A pagar",
+            align: "right",
+            cell: (r) => <Money v={-r.expectedOutCents} cls="text-muted-foreground" />,
+          },
+          {
+            key: "pb",
+            header: "Saldo projetado",
+            align: "right",
+            cell: (r) => <Money v={r.projectedBalanceCents} cls="font-medium" />,
+          },
         ]}
       />
     </>

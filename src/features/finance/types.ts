@@ -2,7 +2,12 @@ export type AccountKind = "receivables" | "payables"
 export type AccountStatus = "ABERTA" | "PARCIAL" | "PAGA" | "CANCELADA"
 
 export const ACCOUNT_STATUS_LABELS: Record<AccountKind, Record<AccountStatus, string>> = {
-  receivables: { ABERTA: "Em aberto", PARCIAL: "Parcial", PAGA: "Recebida", CANCELADA: "Cancelada" },
+  receivables: {
+    ABERTA: "Em aberto",
+    PARCIAL: "Parcial",
+    PAGA: "Recebida",
+    CANCELADA: "Cancelada",
+  },
   payables: { ABERTA: "Em aberto", PARCIAL: "Parcial", PAGA: "Paga", CANCELADA: "Cancelada" },
 }
 

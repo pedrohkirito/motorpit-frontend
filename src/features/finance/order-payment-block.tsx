@@ -28,15 +28,19 @@ export function OrderPaymentBlock({ order }: { order: ServiceOrder }) {
   return (
     <div className="grid gap-2">
       <p className="text-sm">
-        {order.payment?.paymentMethodName ? <>Forma: <strong>{order.payment.paymentMethodName}</strong> · </> : null}
+        {order.payment?.paymentMethodName ? (
+          <>
+            Forma: <strong>{order.payment.paymentMethodName}</strong> ·{" "}
+          </>
+        ) : null}
         Em aberto: <strong data-testid="order-open">{formatCents(open)}</strong>
       </p>
       <ul aria-label="Parcelas da OS" className="divide-y rounded-md border text-sm">
         {rows.map((a) => (
           <li key={a.id} className="flex items-center justify-between gap-2 p-2">
             <button className="text-left hover:underline" onClick={() => setViewing(a.id)}>
-              Parcela {a.installmentNumber}/{a.installmentCount} · {formatCents(a.amountCents)} · vence{" "}
-              {formatDate(a.dueDate)}
+              Parcela {a.installmentNumber}/{a.installmentCount} · {formatCents(a.amountCents)} ·
+              vence {formatDate(a.dueDate)}
             </button>
             <span className="flex items-center gap-2">
               <AccountStatusBadge kind="receivables" account={a} />
@@ -50,7 +54,12 @@ export function OrderPaymentBlock({ order }: { order: ServiceOrder }) {
         ))}
       </ul>
       {settling ? (
-        <SettleDialog kind="receivables" account={settling} open onOpenChange={(o) => !o && setSettling(null)} />
+        <SettleDialog
+          kind="receivables"
+          account={settling}
+          open
+          onOpenChange={(o) => !o && setSettling(null)}
+        />
       ) : null}
       <AccountSheet kind="receivables" accountId={viewing} onClose={() => setViewing(null)} />
     </div>

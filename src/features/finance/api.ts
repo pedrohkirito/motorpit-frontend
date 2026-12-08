@@ -53,7 +53,12 @@ export function accountsApi(kind: AccountKind) {
         body: input,
         idempotencyKey,
       }),
-    reverse: (id: string, settlementId: string, body: { version: number; reason: string }, idempotencyKey: string) =>
+    reverse: (
+      id: string,
+      settlementId: string,
+      body: { version: number; reason: string },
+      idempotencyKey: string,
+    ) =>
       apiFetch<Account>(`${base}/${id}/settlements/${settlementId}/reverse`, {
         method: "POST",
         body,

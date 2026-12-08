@@ -19,7 +19,12 @@ import { accountsApi } from "@/features/finance/api"
 import { useAccount, useFinanceMutation } from "@/features/finance/hooks"
 import { SettleDialog } from "@/features/finance/settle-dialog"
 import { AccountStatusBadge } from "@/features/finance/account-status-badge"
-import { isSettleable, type Account, type AccountKind, type Settlement } from "@/features/finance/types"
+import {
+  isSettleable,
+  type Account,
+  type AccountKind,
+  type Settlement,
+} from "@/features/finance/types"
 import { useCan } from "@/features/auth/hooks"
 import { PERMISSIONS } from "@/lib/permissions"
 import { newIdempotencyKey } from "@/lib/api/client"
@@ -64,8 +69,12 @@ export function AccountView({ kind, account: a }: { kind: AccountKind; account: 
   const reverse = useFinanceMutation((p: { s: Settlement; reason: string }) =>
     api.reverse(a.id, p.s.id, { version: a.version, reason: p.reason }, reverseKey),
   )
-  const cancel = useFinanceMutation((reason: string) => api.cancel(a.id, { version: a.version, reason }))
-  const update = useFinanceMutation((d: string) => api.update(a.id, { version: a.version, dueDate: d }))
+  const cancel = useFinanceMutation((reason: string) =>
+    api.cancel(a.id, { version: a.version, reason }),
+  )
+  const update = useFinanceMutation((d: string) =>
+    api.update(a.id, { version: a.version, dueDate: d }),
+  )
   const open = isSettleable(a)
   const party = kind === "receivables" ? "Cliente" : "Fornecedor / favorecido"
   const hasActiveSettlements = a.settlements.some((s) => !s.reversed)
@@ -88,16 +97,25 @@ export function AccountView({ kind, account: a }: { kind: AccountKind; account: 
             { label: "Categoria", value: a.categoryName },
             { label: "Vencimento", value: formatDate(a.dueDate) },
             { label: "Forma prevista", value: a.paymentMethodName },
-            { label: kind === "receivables" ? "Recebido" : "Pago", value: formatCents(a.paidCents) },
+            {
+              label: kind === "receivables" ? "Recebido" : "Pago",
+              value: formatCents(a.paidCents),
+            },
             { label: "Em aberto", value: <strong>{formatCents(a.openCents)}</strong> },
             {
               label: "Origem",
               value: a.serviceOrderId ? (
-                <Link className="text-primary hover:underline" href={`/ordens/detalhe/?id=${a.serviceOrderId}`}>
+                <Link
+                  className="text-primary hover:underline"
+                  href={`/ordens/detalhe/?id=${a.serviceOrderId}`}
+                >
                   OS #{a.serviceOrderNumber}
                 </Link>
               ) : a.purchaseId ? (
-                <Link className="text-primary hover:underline" href={`/compras/detalhe/?id=${a.purchaseId}`}>
+                <Link
+                  className="text-primary hover:underline"
+                  href={`/compras/detalhe/?id=${a.purchaseId}`}
+                >
                   Compra
                 </Link>
               ) : (
@@ -128,7 +146,9 @@ export function AccountView({ kind, account: a }: { kind: AccountKind; account: 
                   variant="outline"
                   disabled={dueDate === a.dueDate || !dueDate || update.isPending}
                   onClick={() =>
-                    update.mutate(dueDate, { onSuccess: () => toast.success("Vencimento alterado.") })
+                    update.mutate(dueDate, {
+                      onSuccess: () => toast.success("Vencimento alterado."),
+                    })
                   }
                 >
                   Alterar
@@ -136,7 +156,11 @@ export function AccountView({ kind, account: a }: { kind: AccountKind; account: 
               </div>
             </div>
             {canReverse && !hasActiveSettlements ? (
-              <Button variant="ghost" className="text-destructive" onClick={() => setCancelling(true)}>
+              <Button
+                variant="ghost"
+                className="text-destructive"
+                onClick={() => setCancelling(true)}
+              >
                 Cancelar conta
               </Button>
             ) : null}

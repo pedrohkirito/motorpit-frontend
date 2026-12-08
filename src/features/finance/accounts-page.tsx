@@ -81,12 +81,19 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
         {[
           { label: "Em aberto", value: data?.summary.openCents, cls: "" },
           { label: "Vencido", value: data?.summary.overdueCents, cls: "text-destructive" },
-          { label: isRec ? "Recebido" : "Pago", value: data?.summary.paidCents, cls: "text-emerald-700" },
+          {
+            label: isRec ? "Recebido" : "Pago",
+            value: data?.summary.paidCents,
+            cls: "text-emerald-700",
+          },
         ].map((c) => (
           <Card key={c.label} className="py-3">
             <CardContent>
               <div className="text-muted-foreground text-xs">{c.label} (filtro atual)</div>
-              <div className={cn("text-xl font-semibold tabular-nums", c.cls)} data-testid={`summary-${c.label}`}>
+              <div
+                className={cn("text-xl font-semibold tabular-nums", c.cls)}
+                data-testid={`summary-${c.label}`}
+              >
                 {c.value == null ? "—" : formatCents(c.value)}
               </div>
             </CardContent>
@@ -105,7 +112,9 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
             }}
             className={cn(
               "rounded-full border px-3 py-1 text-sm",
-              filter === x.key ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted",
+              filter === x.key
+                ? "bg-primary text-primary-foreground border-primary"
+                : "hover:bg-muted",
             )}
           >
             {x.label}
@@ -117,7 +126,9 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
           <Label htmlFor="acc-q">Busca</Label>
           <Input
             id="acc-q"
-            placeholder={isRec ? "Cliente, descrição ou nº da OS" : "Fornecedor, favorecido ou descrição"}
+            placeholder={
+              isRec ? "Cliente, descrição ou nº da OS" : "Fornecedor, favorecido ou descrição"
+            }
             value={q}
             onChange={(e) => {
               setQ(e.target.value)
@@ -127,7 +138,12 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
         </div>
         <div className="grid gap-1">
           <Label htmlFor="acc-from">Vencimento de</Label>
-          <Input id="acc-from" type="date" value={dueFrom} onChange={(e) => setDueFrom(e.target.value)} />
+          <Input
+            id="acc-from"
+            type="date"
+            value={dueFrom}
+            onChange={(e) => setDueFrom(e.target.value)}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="acc-to">até</Label>
@@ -143,15 +159,25 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
         onRowClick={(a) => setSelected(a.id)}
         empty="Nenhuma conta neste filtro."
         pagination={
-          data ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage } : undefined
+          data
+            ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage }
+            : undefined
         }
         columns={[
           {
             key: "due",
             header: "Vencimento",
-            cell: (a) => <span className={cn(a.overdue && "text-destructive font-medium")}>{formatDate(a.dueDate)}</span>,
+            cell: (a) => (
+              <span className={cn(a.overdue && "text-destructive font-medium")}>
+                {formatDate(a.dueDate)}
+              </span>
+            ),
           },
-          { key: "party", header: isRec ? "Cliente" : "Fornecedor", cell: (a) => a.partyName ?? "—" },
+          {
+            key: "party",
+            header: isRec ? "Cliente" : "Fornecedor",
+            cell: (a) => a.partyName ?? "—",
+          },
           { key: "desc", header: "Descrição", cell: (a) => a.description },
           {
             key: "origin",
@@ -171,10 +197,29 @@ export function AccountsPage({ kind }: { kind: AccountKind }) {
                 (a.categoryName ?? "Manual")
               ),
           },
-          { key: "inst", header: "Parcela", align: "center", cell: (a) => `${a.installmentNumber}/${a.installmentCount}` },
-          { key: "amount", header: "Valor", align: "right", cell: (a) => formatCents(a.amountCents) },
-          { key: "open", header: "Em aberto", align: "right", cell: (a) => formatCents(a.openCents) },
-          { key: "status", header: "Situação", cell: (a) => <AccountStatusBadge kind={kind} account={a} /> },
+          {
+            key: "inst",
+            header: "Parcela",
+            align: "center",
+            cell: (a) => `${a.installmentNumber}/${a.installmentCount}`,
+          },
+          {
+            key: "amount",
+            header: "Valor",
+            align: "right",
+            cell: (a) => formatCents(a.amountCents),
+          },
+          {
+            key: "open",
+            header: "Em aberto",
+            align: "right",
+            cell: (a) => formatCents(a.openCents),
+          },
+          {
+            key: "status",
+            header: "Situação",
+            cell: (a) => <AccountStatusBadge kind={kind} account={a} />,
+          },
         ]}
       />
       <AccountSheet kind={kind} accountId={selected} onClose={() => setSelected(null)} />

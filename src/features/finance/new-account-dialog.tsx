@@ -65,17 +65,24 @@ export function NewAccountDialog({
   const [key] = useState(newIdempotencyKey)
   const create = useFinanceMutation((input: AccountInput) => accountsApi(kind).create(input, key))
   const installments = amount ? buildManualInstallments(amount, count, firstDue) : []
-  const invalid = description.trim().length < 2 || !categoryId || !amount || amount <= 0 || !firstDue
+  const invalid =
+    description.trim().length < 2 || !categoryId || !amount || amount <= 0 || !firstDue
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{kind === "receivables" ? "Nova conta a receber" : "Nova conta a pagar"}</DialogTitle>
+          <DialogTitle>
+            {kind === "receivables" ? "Nova conta a receber" : "Nova conta a pagar"}
+          </DialogTitle>
         </DialogHeader>
         <div className="grid grid-cols-6 gap-3">
           <Field label="Descrição" htmlFor="na-desc" className="col-span-6">
-            <Input id="na-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Input
+              id="na-desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
           </Field>
           <Field label="Categoria" htmlFor="na-cat" className="col-span-3">
             <Select value={categoryId} onValueChange={setCategoryId}>
@@ -110,11 +117,17 @@ export function NewAccountDialog({
           ) : null}
           {kind === "receivables" || supplierId === NONE ? (
             <Field
-              label={kind === "receivables" ? "Cliente / pagador (opcional)" : "Favorecido (opcional)"}
+              label={
+                kind === "receivables" ? "Cliente / pagador (opcional)" : "Favorecido (opcional)"
+              }
               htmlFor="na-party"
               className={kind === "receivables" ? "col-span-3" : "col-span-6"}
             >
-              <Input id="na-party" value={partyName} onChange={(e) => setPartyName(e.target.value)} />
+              <Input
+                id="na-party"
+                value={partyName}
+                onChange={(e) => setPartyName(e.target.value)}
+              />
             </Field>
           ) : null}
           <Field label="Valor total" htmlFor="na-amount" className="col-span-2">
@@ -131,7 +144,12 @@ export function NewAccountDialog({
             />
           </Field>
           <Field label="1º vencimento" htmlFor="na-due" className="col-span-3">
-            <Input id="na-due" type="date" value={firstDue} onChange={(e) => setFirstDue(e.target.value)} />
+            <Input
+              id="na-due"
+              type="date"
+              value={firstDue}
+              onChange={(e) => setFirstDue(e.target.value)}
+            />
           </Field>
           <Field label="Forma prevista (opcional)" htmlFor="na-method" className="col-span-6">
             <Select value={methodId} onValueChange={setMethodId}>
