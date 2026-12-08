@@ -8,6 +8,13 @@ import type {
   Workshop,
 } from "@/features/settings/types"
 import type { Customer, Vehicle } from "@/features/customers/types"
+import type {
+  DeliverPayment,
+  OrderChecklistItem,
+  OrderItem,
+  OrderPhoto,
+  OrderStatus,
+} from "@/features/service-orders/types"
 
 export interface MockCompany {
   id: string
@@ -31,9 +38,51 @@ export interface MockState {
   customers: Omit<Customer, "vehicleCount">[]
   vehicles: Omit<Vehicle, "customerName">[]
   ownerships: { vehicleId: string; customerId: string; from: string; to: string | null }[]
+  orders: MockOrder[]
+  orderEvents: MockOrderEvent[]
+  orderSeq: number
 }
 
 /** Credenciais de exemplo (só na API simulada). */
+export interface MockOrder {
+  id: string
+  number: number
+  status: OrderStatus
+  version: number
+  customerId: string
+  vehicleId: string
+  mileage: number | null
+  mechanicId: string | null
+  attendantId: string
+  expectedDeliveryAt: string | null
+  complaint: string | null
+  diagnosis: string | null
+  customerNotes: string | null
+  internalNotes: string | null
+  discountCents: number
+  items: (OrderItem & { id: string; unitCostCents: number | null })[]
+  checklist: OrderChecklistItem[]
+  photos: (OrderPhoto & { fileKey: string })[]
+  quoteValidUntil: string | null
+  openedAt: string
+  approvedAt: string | null
+  approvedById: string | null
+  deliveredAt: string | null
+  rejectionReason: string | null
+  cancellationReason: string | null
+  payment: DeliverPayment | null
+}
+
+export interface MockOrderEvent {
+  id: string
+  orderId: string
+  from: OrderStatus | null
+  to: OrderStatus
+  at: string
+  userId: string
+  reason: string | null
+}
+
 export const MOCK_USERS = {
   admin: { email: "admin@oficina.com", password: "motorpit123" },
   atendente: { email: "atendente@oficina.com", password: "motorpit123" },
@@ -47,7 +96,7 @@ function user(id: string, name: string, email: string, role: Role): MockUser {
 
 export function createSeed(): MockState {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     company: { id: "company-1", name: "Oficina Piloto" },
     sessionUserId: null,
     workshop: {
@@ -232,5 +281,115 @@ export function createSeed(): MockState {
       { vehicleId: "veh-1", customerId: "cust-1", from: T0, to: null },
       { vehicleId: "veh-2", customerId: "cust-2", from: T0, to: null },
     ],
+    orderSeq: 2,
+    orders: [
+      {
+        id: "os-1",
+        number: 1,
+        status: "ENTREGUE",
+        version: 5,
+        customerId: "cust-2",
+        vehicleId: "veh-2",
+        mileage: 40000,
+        mechanicId: "tm-1",
+        attendantId: "user-atendente",
+        expectedDeliveryAt: null,
+        complaint: "Revisão dos 40 mil km",
+        diagnosis: null,
+        customerNotes: null,
+        internalNotes: null,
+        discountCents: 0,
+        items: [
+          seedItem("it-1", "SERVICO", "Revisão completa", 1, 35000, null),
+          seedItem("it-2", "PECA", "Óleo 5W30 (litro)", 4, 4500, 2800),
+          seedItem("it-3", "PECA", "Filtro de óleo", 1, 3800, 2000),
+        ],
+        checklist: [],
+        photos: [],
+        quoteValidUntil: null,
+        openedAt: "2026-10-05T12:00:00.000Z",
+        approvedAt: "2026-10-05T13:00:00.000Z",
+        approvedById: "user-atendente",
+        deliveredAt: "2026-10-06T20:00:00.000Z",
+        rejectionReason: null,
+        cancellationReason: null,
+        payment: {
+          paymentMethodId: "pm-pix",
+          installments: [{ number: 1, dueDate: "2026-10-06", amountCents: 56800 }],
+        },
+      },
+      {
+        id: "os-2",
+        number: 2,
+        status: "EM_EXECUCAO",
+        version: 3,
+        customerId: "cust-1",
+        vehicleId: "veh-1",
+        mileage: 85000,
+        mechanicId: "tm-1",
+        attendantId: "user-atendente",
+        expectedDeliveryAt: null,
+        complaint: "Barulho na suspensão dianteira",
+        diagnosis: "Bieletas gastas",
+        customerNotes: null,
+        internalNotes: null,
+        discountCents: 0,
+        items: [
+          seedItem("it-4", "SERVICO", "Troca de bieletas", 1, 18000, null),
+          seedItem("it-5", "PECA", "Bieleta dianteira", 2, 9500, 5200),
+        ],
+        checklist: [],
+        photos: [],
+        quoteValidUntil: null,
+        openedAt: "2026-12-07T12:00:00.000Z",
+        approvedAt: "2026-12-07T14:00:00.000Z",
+        approvedById: "user-atendente",
+        deliveredAt: null,
+        rejectionReason: null,
+        cancellationReason: null,
+        payment: null,
+      },
+    ],
+    orderEvents: [
+      ev("ev-1", "os-1", null, "ORCAMENTO", "2026-10-05T12:00:00.000Z"),
+      ev("ev-2", "os-1", "ORCAMENTO", "APROVADO", "2026-10-05T13:00:00.000Z"),
+      ev("ev-3", "os-1", "APROVADO", "EM_EXECUCAO", "2026-10-05T14:00:00.000Z"),
+      ev("ev-4", "os-1", "EM_EXECUCAO", "PRONTO", "2026-10-06T18:00:00.000Z"),
+      ev("ev-5", "os-1", "PRONTO", "ENTREGUE", "2026-10-06T20:00:00.000Z"),
+      ev("ev-6", "os-2", null, "ORCAMENTO", "2026-12-07T12:00:00.000Z"),
+      ev("ev-7", "os-2", "ORCAMENTO", "APROVADO", "2026-12-07T14:00:00.000Z"),
+      ev("ev-8", "os-2", "APROVADO", "EM_EXECUCAO", "2026-12-07T15:00:00.000Z"),
+    ],
   }
+}
+
+function seedItem(
+  id: string,
+  type: "SERVICO" | "PECA",
+  description: string,
+  quantity: number,
+  unitPriceCents: number,
+  unitCostCents: number | null,
+): MockOrder["items"][number] {
+  return {
+    id,
+    type,
+    description,
+    partId: null,
+    quantity,
+    unitPriceCents,
+    discountCents: 0,
+    totalCents: Math.round(quantity * unitPriceCents),
+    unitCostCents,
+  }
+}
+
+function ev(
+  id: string,
+  orderId: string,
+  from: OrderStatus | null,
+  to: OrderStatus,
+  at: string,
+): MockOrderEvent {
+  return { id, orderId, from, to, at, userId: "user-atendente", reason: null }
 }

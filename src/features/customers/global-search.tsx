@@ -28,14 +28,18 @@ export function GlobalSearch() {
       const el = e.target as HTMLElement | null
       const typing =
         el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)
-      if (e.key === "/" && !typing) {
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === "/") {
         e.preventDefault()
         inputRef.current?.focus()
+      } else if (e.key === "n" && !document.querySelector("[role=dialog]")) {
+        e.preventDefault()
+        router.push("/ordens/nova/")
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [])
+  }, [router])
 
   function go(r: SearchResult) {
     setOpen(false)
