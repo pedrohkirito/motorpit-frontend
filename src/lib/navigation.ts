@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Home, Settings } from "lucide-react"
+import { Home, Settings, Users } from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -17,6 +17,10 @@ export interface NavGroup {
 /** Menu principal. Cada marco do roadmap acrescenta seus itens. */
 export const NAVIGATION: NavGroup[] = [
   { items: [{ label: "Início", href: "/inicio/", icon: Home }] },
+  {
+    label: "Atendimento",
+    items: [{ label: "Clientes e veículos", href: "/clientes/", icon: Users }],
+  },
   {
     label: "Administração",
     items: [
