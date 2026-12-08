@@ -8,6 +8,10 @@ export const PERMISSIONS = {
   RELATORIOS_VER: "relatorios.ver",
   CONFIG_EDITAR: "config.editar",
   USUARIOS_GERENCIAR: "usuarios.gerenciar",
+  FINANCEIRO_ESTORNAR: "financeiro.estornar",
+  ESTOQUE_AJUSTAR: "estoque.ajustar",
+  FISCAL_EMITIR: "fiscal.emitir",
+  FISCAL_CONFIGURAR: "fiscal.configurar",
 } as const
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]

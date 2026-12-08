@@ -12,10 +12,10 @@ export const authApi = {
       body: { email },
       skipAuthRedirect: true,
     }),
-  resetPassword: (token: string, password: string) =>
+  resetPassword: (token: string, newPassword: string) =>
     apiFetch<void>("/v1/auth/password/reset", {
       method: "POST",
-      body: { token, password },
+      body: { token, newPassword },
       skipAuthRedirect: true,
     }),
   changePassword: (currentPassword: string, newPassword: string) =>

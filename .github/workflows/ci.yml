@@ -45,8 +45,15 @@ jobs:
       - name: Build com API simulada (MSW) para o e2e
         run: npm run build:mock
 
+      - name: Cache dos navegadores do Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # O runner ubuntu já traz as libs do Chrome; o apt do --with-deps levava 12 min.
       - name: Instalar Chromium do Playwright
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium --only-shell
 
       - name: E2E (Playwright + MSW)
         run: npx playwright test

@@ -108,8 +108,13 @@ describe("regras de estoque", () => {
     expect(await balance("p-1")).toBe(16)
   })
 
-  it("ajuste manual exige motivo e é idempotente", async () => {
+  it("ajuste manual exige permissão e motivo, e é idempotente", async () => {
     loginAs("atendente")
+    const denied = await partsApi
+      .adjust("p-2", { quantity: 1, reason: "x" }, "x")
+      .catch((e: unknown) => e)
+    expect((denied as ApiError).status).toBe(403)
+    loginAs("admin")
     await expect(partsApi.adjust("p-2", { quantity: 1, reason: "" }, "x0")).rejects.toBeInstanceOf(
       ApiError,
     )
