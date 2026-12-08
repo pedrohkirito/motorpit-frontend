@@ -4,6 +4,7 @@ import {
   ArrowUpCircle,
   ClipboardList,
   FileText,
+  BarChart3,
   Landmark,
   Home,
   LineChart,
@@ -61,6 +62,12 @@ export const NAVIGATION: NavGroup[] = [
         icon: LineChart,
         permission: "financeiro.ver_custos",
       },
+    ],
+  },
+  {
+    label: "Relatórios",
+    items: [
+      { label: "Relatórios", href: "/relatorios/", icon: BarChart3, permission: "relatorios.ver" },
     ],
   },
   {
