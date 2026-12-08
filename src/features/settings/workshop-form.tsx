@@ -28,6 +28,7 @@ const addressSchema = z.object({
   district: z.string(),
   city: z.string(),
   state: z.string(),
+  cityCode: z.string().optional(),
 })
 
 export const workshopSchema = z.object({
@@ -59,6 +60,7 @@ function toForm(w: Workshop): FormValues {
       district: w.address?.district ?? "",
       city: w.address?.city ?? "",
       state: w.address?.state ?? "",
+      cityCode: w.address?.cityCode ?? "",
     },
     quoteValidityDays: w.quoteValidityDays,
     defaultMarginPercent: w.defaultMarginPercent,
@@ -87,6 +89,7 @@ function WorkshopFormInner({ workshop }: { workshop: Workshop }) {
           ...v.address,
           zipCode: onlyDigits(v.address.zipCode),
           state: v.address.state.toUpperCase(),
+          cityCode: onlyDigits(v.address.cityCode ?? "") || null,
         },
         quoteValidityDays: v.quoteValidityDays,
         defaultMarginPercent: v.defaultMarginPercent,
@@ -155,7 +158,7 @@ function WorkshopFormInner({ workshop }: { workshop: Workshop }) {
             <CardTitle>Endereço</CardTitle>
           </CardHeader>
           <CardContent>
-            <AddressFields<FormValues> />
+            <AddressFields<FormValues> withCityCode />
           </CardContent>
         </Card>
         <Card>

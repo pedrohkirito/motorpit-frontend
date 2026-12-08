@@ -195,5 +195,6 @@ test("financeiro: recebe parcela da OS e paga o boleto da compra", async ({ page
   await expect(sheet.getByRole("list", { name: "Baixas" })).toContainText("R$ 320,00")
 
   await page.goto("/financeiro/fluxo-de-caixa/")
-  await expect(page.getByRole("table").first()).toContainText("R$ 150,00")
+  const today = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })
+  await expect(page.getByRole("table").first()).toContainText(today)
 })

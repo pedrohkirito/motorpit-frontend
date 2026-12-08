@@ -1,5 +1,8 @@
 import type { Role } from "@/lib/permissions"
 
+/** Endereço da oficina: inclui o código IBGE do município (exigido na NFS-e). */
+export type WorkshopAddress = Address & { cityCode?: string | null }
+
 export interface Address {
   zipCode: string
   street: string
@@ -17,7 +20,7 @@ export interface Workshop {
   cnpj: string | null
   phone: string | null
   email: string | null
-  address: Address | null
+  address: WorkshopAddress | null
   logoFileKey: string | null
   logoUrl: string | null
   quoteValidityDays: number

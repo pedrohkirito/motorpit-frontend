@@ -5,6 +5,8 @@ export interface CepResult {
   district: string
   city: string
   state: string
+  /** Código IBGE do município. */
+  cityCode: string
 }
 
 /** Busca de CEP opcional via ViaCEP. Devolve null se não achar ou se der erro. */
@@ -20,6 +22,7 @@ export async function lookupCep(cep: string): Promise<CepResult | null> {
       bairro?: string
       localidade?: string
       uf?: string
+      ibge?: string
     }
     if (body.erro) return null
     return {
@@ -27,6 +30,7 @@ export async function lookupCep(cep: string): Promise<CepResult | null> {
       district: body.bairro ?? "",
       city: body.localidade ?? "",
       state: body.uf ?? "",
+      cityCode: body.ibge ?? "",
     }
   } catch {
     return null

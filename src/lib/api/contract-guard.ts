@@ -27,6 +27,20 @@ import type {
   CashFlow,
   SettlementInput,
 } from "@/features/finance/types"
+import type {
+  CertificateInput,
+  FiscalDocument,
+  FiscalPreview,
+  FiscalSettings,
+  FiscalSettingsInput,
+} from "@/features/fiscal/types"
+import type {
+  Dashboard,
+  DueAccountsReport,
+  ProfitReport,
+  RevenueReport,
+  TopItem,
+} from "@/features/reports/types"
 import type { AdjustmentInput, Part, PartInput, StockMovement } from "@/features/inventory/types"
 import type {
   Purchase,
@@ -111,6 +125,20 @@ export const responses = [
   ok<Check<ApiRes<"/v1/receivables/{id}", "get">, Account>>(),
   ok<Check<ApiRes<"/v1/payables/{id}", "get">, Account>>(),
   ok<Check<ApiRes<"/v1/cash-flow", "get">, CashFlow>>(),
+  ok<Check<ApiRes<"/v1/fiscal/settings", "get">, FiscalSettings>>(),
+  ok<Check<ApiRes<"/v1/fiscal/certificate", "post">, FiscalSettings["certificate"]>>(),
+  ok<Check<ApiRes<"/v1/service-orders/{id}/fiscal/preview", "get">, FiscalPreview>>(),
+  ok<Check<ApiRes<"/v1/service-orders/{id}/fiscal/nfe", "post">, FiscalDocument>>(),
+  ok<Check<ApiRes<"/v1/service-orders/{id}/fiscal/nfse", "post">, FiscalDocument>>(),
+  ok<Check<ApiRes<"/v1/fiscal/documents", "get">, Page<FiscalDocument>>>(),
+  ok<Check<ApiRes<"/v1/fiscal/documents/{id}", "get">, FiscalDocument>>(),
+  ok<Check<ApiRes<"/v1/fiscal/documents/{id}/cancel", "post">, FiscalDocument>>(),
+  ok<Check<ApiRes<"/v1/fiscal/documents/{id}/resend-email", "post">, FiscalDocument>>(),
+  ok<Check<ApiRes<"/v1/reports/dashboard", "get">, Dashboard>>(),
+  ok<Check<ApiRes<"/v1/reports/revenue", "get">, RevenueReport>>(),
+  ok<Check<ApiRes<"/v1/reports/profit-by-order", "get">, ProfitReport>>(),
+  ok<Check<ApiRes<"/v1/reports/top-items", "get">, { rows: TopItem[] }>>(),
+  ok<Check<ApiRes<"/v1/reports/due-accounts", "get">, DueAccountsReport>>(),
 ]
 
 export const requests = [
@@ -141,4 +169,8 @@ export const requests = [
   ok<Check<AccountInput, ApiBody<"/v1/receivables", "post">>>(),
   ok<Check<AccountUpdate, ApiBody<"/v1/receivables/{id}", "patch">>>(),
   ok<Check<SettlementInput, ApiBody<"/v1/receivables/{id}/settlements", "post">>>(),
+  ok<Check<FiscalSettingsInput, ApiBody<"/v1/fiscal/settings", "put">>>(),
+  ok<Check<CertificateInput, ApiBody<"/v1/fiscal/certificate", "post">>>(),
+  ok<Check<{ justification: string }, ApiBody<"/v1/fiscal/documents/{id}/cancel", "post">>>(),
+  ok<Check<{ email: string | null }, ApiBody<"/v1/fiscal/documents/{id}/resend-email", "post">>>(),
 ]
