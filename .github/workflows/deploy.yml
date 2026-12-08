@@ -45,7 +45,7 @@ jobs:
           if [ -z "${{ secrets.AWS_FRONTEND_ROLE_ARN }}" ]; then echo "::error::Secret AWS_FRONTEND_ROLE_ARN não definido"; missing=1; fi
           exit $missing
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
