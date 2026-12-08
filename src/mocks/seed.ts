@@ -7,6 +7,7 @@ import type {
   User,
   Workshop,
 } from "@/features/settings/types"
+import type { Customer, Vehicle } from "@/features/customers/types"
 
 export interface MockCompany {
   id: string
@@ -27,6 +28,9 @@ export interface MockState {
   paymentMethods: PaymentMethod[]
   categories: FinancialCategory[]
   checklist: { id: string; label: string }[]
+  customers: Omit<Customer, "vehicleCount">[]
+  vehicles: Omit<Vehicle, "customerName">[]
+  ownerships: { vehicleId: string; customerId: string; from: string; to: string | null }[]
 }
 
 /** Credenciais de exemplo (só na API simulada). */
@@ -43,7 +47,7 @@ function user(id: string, name: string, email: string, role: Role): MockUser {
 
 export function createSeed(): MockState {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     company: { id: "company-1", name: "Oficina Piloto" },
     sessionUserId: null,
     workshop: {
@@ -158,5 +162,75 @@ export function createSeed(): MockState {
       "Luzes acesas no painel",
       "Objetos de valor no carro",
     ].map((label, i) => ({ id: `ck-${i}`, label })),
+    customers: [
+      {
+        id: "cust-1",
+        type: "PF",
+        name: "Maria da Silva",
+        document: "52998224725",
+        phone: "48991234567",
+        email: "maria@email.com",
+        address: {
+          zipCode: "88117000",
+          street: "Rua A",
+          number: "10",
+          complement: "",
+          district: "Barreiros",
+          city: "São José",
+          state: "SC",
+        },
+        birthDate: "1985-04-12",
+        notes: null,
+        active: true,
+        createdAt: T0,
+      },
+      {
+        id: "cust-2",
+        type: "PJ",
+        name: "Transportes Kobrasol Ltda",
+        document: "11222333000181",
+        phone: "4833334444",
+        email: "frota@kobrasol.com.br",
+        address: null,
+        birthDate: null,
+        notes: "Frota com 3 carros",
+        active: true,
+        createdAt: T0,
+      },
+    ],
+    vehicles: [
+      {
+        id: "veh-1",
+        customerId: "cust-1",
+        plate: "ABC1D23",
+        brand: "Volkswagen",
+        model: "Gol",
+        year: 2018,
+        color: "Prata",
+        fuel: "FLEX",
+        chassis: null,
+        mileage: 85000,
+        notes: null,
+        active: true,
+      },
+      {
+        id: "veh-2",
+        customerId: "cust-2",
+        plate: "QWE4567",
+        brand: "Fiat",
+        model: "Strada",
+        year: 2021,
+        color: "Branca",
+        fuel: "FLEX",
+        chassis: null,
+        mileage: 42000,
+        notes: null,
+        active: true,
+      },
+    ],
+    ownerships: [
+      { vehicleId: "veh-1", customerId: "cust-1", from: T0, to: null },
+      { vehicleId: "veh-2", customerId: "cust-2", from: T0, to: null },
+    ],
   }
 }
